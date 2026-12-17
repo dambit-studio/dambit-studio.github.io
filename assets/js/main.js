@@ -173,12 +173,13 @@
     var items = visibleShots().sort(byIdx);
     gallery.innerHTML = '';
     gallery.classList.toggle('is-columns', wide);
+    gallery.classList.toggle('is-single', items.length === 1);
     if (!wide) {
       items.forEach(function (el) { gallery.appendChild(el); });
       markInView();
       return;
     }
-    var cols = items.length === 2 ? 2 : 3;
+    var cols = items.length <= 2 ? items.length : 3;
     var g = parseFloat(getComputedStyle(gallery).columnGap) || 20;
     var colW = (gallery.clientWidth - g * (cols - 1)) / cols;
     var columns = [];

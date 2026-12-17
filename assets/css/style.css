@@ -75,6 +75,12 @@ section[id],div[id]{scroll-margin-top:calc(var(--head-h) + 18px)}
 }
 .sec-title.en{font-family:var(--ff-en);font-weight:500;letter-spacing:-0.032em;line-height:1.1}
 .sec-desc{color:var(--muted);font-size:.98rem;line-height:1.85;max-width:38ch;word-break:keep-all}
+/* body copy: balance lines so a sentence never drops a lone word onto its last line */
+.about-text p,.pull p,.strengths p,.sec-desc,.snap-lead,.steps p,.vi-sub,.map-note,
+.option-note p:last-child,.port-note-row p,.snap-notes p:last-child{text-wrap:pretty}
+/* line-break helper: br-mob breaks only on phones, br-wide only on wide desktop (4-col) layouts */
+@media (min-width:901px){.br-mob{display:none}}
+@media (max-width:1180px){.br-wide{display:none}}
 .sec-head>.sec-desc,.sec-head>div>.sec-desc{margin-top:18px}
 .sec-head.split>.sec-desc{margin-top:0}
 .sec-head{margin-bottom:clamp(38px,5vw,72px)}
@@ -315,6 +321,8 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .gallery-cols{display:block;transition:opacity .3s var(--ease)}
 .gallery-cols.is-filtering{opacity:.28}
 .gallery-cols.is-columns{display:flex;gap:clamp(12px,1.6vw,22px);align-items:flex-start}
+.gallery-cols.is-columns.is-single{justify-content:center}
+.gallery-cols.is-columns.is-single .gcol{flex:0 0 33.333%;max-width:400px}
 .shot.is-hidden{display:none}
 .gcol{flex:1 1 0;display:flex;flex-direction:column;gap:clamp(12px,1.6vw,22px);min-width:0}
 .port-note-row{
@@ -561,8 +569,7 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
    responsive
    ========================================================= */
 @media (max-width:1180px){
-  .strengths{grid-template-columns:repeat(2,1fr)}
-  .strengths li{padding:26px 24px 22px 0}
+  .strengths{grid-template-columns:repeat(2,1fr)}  .strengths li{padding:26px 24px 22px 0}
   .strengths li:nth-child(odd){border-left:0;padding-left:0}
   .strengths li:nth-child(even){border-left:1px solid var(--line);padding-left:24px}
   .strengths li:nth-child(n+3){border-bottom:1px solid var(--line)}
@@ -632,6 +639,7 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
   .port-empty{padding:26px 16px}
 
   .gallery-cols,.gallery-cols.is-columns{display:block;column-count:2;column-gap:12px}
+  .gallery-cols.is-single{column-count:1}
   .gcol{display:contents}
   .shot{margin:0 0 12px;break-inside:avoid;background:transparent}
   .port-note-row{margin-top:16px}
