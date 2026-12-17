@@ -394,8 +394,14 @@
 
     function wake() {
       if (!map.scrollWheelZoom.enabled()) map.scrollWheelZoom.enable();
+      if (touchFirst) map.dragging.enable();
       if (hint) hint.classList.add('is-hidden');
     }
+    // on a phone a one-finger drag would swallow the page scroll, so the map only
+    // starts panning once the visitor taps it on purpose
+    var touchFirst = L.Browser.mobile || window.matchMedia('(pointer: coarse)').matches;
+    if (touchFirst) map.dragging.disable();
+
     map.on('click focus', wake);
     el.addEventListener('pointerdown', wake, { once: true });
 

@@ -483,7 +483,7 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 /* studio pin */
 .map-pin{position:relative}
 .map-pin span{position:absolute;display:block;border-radius:50%}
-.map-pin .mp-ring{left:-21px;top:-21px;width:42px;height:42px;background:rgba(233,96,37,.18);animation:pinPulse 3.2s var(--ease) infinite}
+.map-pin .mp-ring{left:-16px;top:-16px;width:32px;height:32px;background:rgba(233,96,37,.14);animation:pinPulse 3.2s var(--ease) infinite}
 .map-pin .mp-dot{left:-7px;top:-7px;width:14px;height:14px;background:var(--orange);border:2.5px solid #fff;box-shadow:0 3px 10px rgba(29,29,31,.32)}
 @keyframes pinPulse{0%{transform:scale(.5);opacity:.95}70%{transform:scale(1.35);opacity:0}100%{opacity:0}}
 /* map labels */
@@ -680,7 +680,7 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
   .visit-grid{grid-template-columns:1fr;gap:34px}
   .visit-map{order:-1}
   .map-canvas{height:330px}
-  .map-hint{display:none}
+  .map-hint{display:block;left:12px;right:auto;top:78px;font-size:.6rem;padding:5px 9px}
   .map-badges{grid-template-columns:1fr}
   .mb-v{font-size:.8rem}
   .visit-cta .btn{flex:1;min-width:130px}
