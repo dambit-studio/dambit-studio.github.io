@@ -226,20 +226,6 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 }
 .hero-figure .cap-left{color:var(--ink)}
 
-/* ---------- marquee ---------- */
-.marquee{
-  border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);
-  padding:15px 0;overflow:hidden;background:rgba(255,255,255,.35);
-}
-.marquee-track{
-  display:flex;align-items:center;gap:22px;width:max-content;
-  font-family:var(--ff-en);font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
-  animation:marquee 46s linear infinite;
-}
-.marquee-track i{color:var(--orange);font-style:normal}
-@keyframes marquee{to{transform:translateX(-50%)}}
-.marquee:hover .marquee-track{animation-play-state:paused}
-
 /* ---------- about ---------- */
 .about-grid{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,.68fr);gap:clamp(32px,6vw,96px)}
 .about-text p{color:var(--ink-soft);font-size:1rem;line-height:1.95;max-width:52ch;word-break:keep-all}
@@ -414,36 +400,43 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .option-note p:last-child{font-size:.84rem;color:var(--muted);flex:1;min-width:240px;word-break:keep-all}
 
 /* snap cards */
-.snap-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.5vw,20px)}
+.snap-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.5vw,20px);align-items:stretch}
 .card{
   position:relative;background:var(--white);border:1px solid var(--line-soft);border-radius:2px;
   padding:clamp(22px,2.4vw,32px);display:flex;flex-direction:column;
   transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s;
 }
 .card:hover{transform:translateY(-4px);box-shadow:0 18px 44px -28px rgba(29,29,31,.45);border-color:var(--line)}
-.card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+/* 상단 블록(아이브로·제목·가격)의 높이를 카드마다 같게 잡아
+   가격 아래 구분선과 목록 첫 줄이 한 행의 3개 카드에서 같은 높이에 놓이게 한다 */
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:1.75rem;margin-bottom:20px}
 .card-cat{font-family:var(--ff-en);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted-light)}
-.card-time{font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:100px;padding:3px 9px}
+.card-time{font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:100px;padding:3px 9px;white-space:nowrap}
 .card h3{font-size:1.05rem;font-weight:600;letter-spacing:-0.03em;line-height:1.4}
 .card h3 .a{font-family:var(--ff-en);font-weight:400;color:var(--muted);font-size:.85em;letter-spacing:0}
-.card-price{font-family:var(--ff-en);font-size:clamp(1.5rem,2.1vw,1.85rem);font-weight:500;letter-spacing:-0.03em;margin:14px 0 20px;font-feature-settings:"tnum"}
+.card-price{
+  font-family:var(--ff-en);font-size:clamp(1.5rem,2.1vw,1.85rem);font-weight:500;letter-spacing:-0.03em;
+  line-height:1.2;min-height:calc(clamp(1.5rem,2.1vw,1.85rem) * 1.2);
+  margin:12px 0 20px;font-feature-settings:"tnum";
+}
 .card-price .unit{font-family:var(--ff-kr);font-size:.46em;font-weight:400;color:var(--muted);margin-left:3px;letter-spacing:0}
-.card-spec{margin-top:auto;border-top:1px solid var(--line-soft);padding-top:16px;display:flex;flex-direction:column;gap:7px}
+.card-spec{flex:1 1 auto;border-top:1px solid var(--line-soft);padding-top:16px;display:flex;flex-direction:column;gap:7px}
 .card-spec li{position:relative;padding-left:14px;font-size:.8rem;color:var(--muted)}
 .card-spec li::before{content:"";position:absolute;left:0;top:.7em;width:5px;height:1px;background:var(--orange)}
-.card.is-best{border-color:rgba(233,96,37,.5);border-top:3px solid var(--orange)}
+.card.is-best{border-color:rgba(233,96,37,.5)}
+.card.is-best::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--orange);border-radius:1px 1px 0 0}
 .best-tag{
   position:absolute;top:-11px;right:18px;background:var(--orange);color:#fff;
   font-family:var(--ff-en);font-size:.58rem;letter-spacing:.16em;padding:4px 10px;border-radius:100px;
 }
 .card.is-dark{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
-.card.is-dark .card-cat{color:rgba(247,244,238,.5)}
-.card.is-dark .card-time{color:rgba(247,244,238,.7);border-color:var(--line-inv)}
+.card.is-dark .card-cat{color:rgba(255,255,255,.65)}
+.card.is-dark .card-time{color:rgba(255,255,255,.85);border-color:rgba(255,255,255,.22)}
 .card.is-dark .card-price .unit{color:rgba(247,244,238,.5)}
-.card.is-dark .card-spec{border-color:var(--line-inv)}
+.card.is-dark .card-spec{border-color:rgba(255,255,255,.14)}
 .card.is-dark .card-spec li{color:rgba(247,244,238,.66)}
 .card.card-quote{border-style:dashed;background:transparent;justify-content:flex-start}
-.card.card-quote .card-price{margin-bottom:8px}
+.card.card-quote .card-price{display:flex;align-items:center}
 
 .snap-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,3vw,40px);margin-top:clamp(26px,3.4vw,40px);border-top:1px solid var(--line);padding-top:26px}
 .n-idx{font-family:var(--ff-en);font-size:.64rem;letter-spacing:.18em;color:var(--orange)}
@@ -604,9 +597,6 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
   .hero-figure figcaption{font-size:.6rem;margin-top:10px}
   .scroll-cue{display:none}
 
-  .marquee{padding:12px 0}
-  .marquee-track{font-size:.66rem;gap:16px;animation-duration:32s}
-
   .sec-head.split{grid-template-columns:1fr;gap:16px;align-items:start}
   .split .sec-desc{justify-self:start;padding-bottom:0}
 
@@ -713,6 +703,6 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 }
 
 @media print{
-  .site-head,.m-cta,.marquee,.scroll-cue,.lightbox{display:none!important}
+  .site-head,.m-cta,.scroll-cue,.lightbox{display:none!important}
   body{background:#fff}
 }
