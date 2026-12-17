@@ -413,6 +413,121 @@
     });
   })();
 
+  /* ---------- footer visit counter ---------- */
+  // small TODAY / TOTAL counter. free public counter (countapi.mileshilliard.com,
+  // no key) so it runs on static GitHub Pages without CORS trouble. counted once
+  // per session; any failure (ad blocker, offline, API down) just keeps it hidden.
+  (function () {
+    var box = doc.getElementById('footVisits');
+    if (!box || !window.fetch) return;
+    var outToday = doc.getElementById('fvToday');
+    var outTotal = doc.getElementById('fvTotal');
+
+    var API = 'https://countapi.mileshilliard.com/api/v1';
+    var NS = 'dambitstudio_kr';
+
+    function kstDay() {
+      var d = new Date();
+      try {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+        }).format(d).replace(/\D/g, '');
+      } catch (e) {
+        return '' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+      }
+    }
+
+    var day = kstDay();
+    var guest = 'dambit-visit-num';          // cache of the numbers for this session
+    var seenSession = 'dambit-visit-s-' + day; // this tab already counted today
+    var seenBrowser = 'dambit-visit-b-' + day; // this browser already counted today
+
+    function read(store, key) { try { return store.getItem(key); } catch (e) { return null; } }
+    function write(store, key, val) { try { store.setItem(key, val); } catch (e) {} }
+
+    function toNum(v) {
+      var n = parseInt(v, 10);
+      return isFinite(n) && n >= 0 ? n : null;
+    }
+
+    function paint(today, total) {
+      if (today === null || total === null) { box.hidden = true; return; }
+      outToday.textContent = today.toLocaleString('en-US');
+      outTotal.textContent = total.toLocaleString('en-US');
+      box.hidden = false;
+      requestAnimationFrame(function () { box.classList.add('is-on'); });
+    }
+
+    function ask(key, mode) {
+      var opts = { mode: 'cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' };
+      var ctrl = null;
+      var timer = null;
+      if (typeof AbortController !== 'undefined') {
+        ctrl = new AbortController();
+        opts.signal = ctrl.signal;
+        timer = setTimeout(function () { ctrl.abort(); }, 7000);
+      }
+      return fetch(API + '/' + mode + '/' + NS + '_' + key, opts)
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          var n = toNum(data && data.value);
+          if (n === null) throw new Error('bad value');
+          return n;
+        })
+        .then(function (n) {
+          if (timer) clearTimeout(timer);
+          return n;
+        }, function (err) {
+          if (timer) clearTimeout(timer);
+          throw err;
+        });
+    }
+
+    var todayKey = 'day_' + day;
+    var totalKey = 'total';
+
+    function cached() {
+      var raw = read(window.sessionStorage, guest);
+      if (!raw) return null;
+      var parts = raw.split(',');
+      var t = toNum(parts[0]);
+      var all = toNum(parts[1]);
+      return t === null || all === null ? null : [t, all];
+    }
+
+    function count() {
+      return Promise.all([ask(todayKey, 'hit'), ask(totalKey, 'hit')]);
+    }
+
+    function readOnly() {
+      return Promise.all([ask(todayKey, 'get'), ask(totalKey, 'get')]);
+    }
+
+    var done = cached();
+    if (done) { paint(done[0], done[1]); return; }        // same tab, another look: cached
+
+    var alreadyCounted = read(window.sessionStorage, seenSession) === '1' ||
+      read(window.localStorage, seenBrowser) === '1';
+
+    // first look of the day in this browser counts; later looks only read, and if
+    // that read fails (slow or cold key) we count once more rather than show nothing
+    var req = alreadyCounted ? readOnly().catch(count) : count();
+
+    req.then(function (res) {
+      var t = res[0];
+      var all = res[1];
+      write(window.sessionStorage, seenSession, '1');
+      write(window.localStorage, seenBrowser, '1');
+      write(window.sessionStorage, guest, t + ',' + all);
+      paint(t, all);
+    }).catch(function () {
+      box.hidden = true;                                    // never leave NaN / undefined up
+    });
+  })();
+
   /* ---------- year ---------- */
   var year = doc.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();

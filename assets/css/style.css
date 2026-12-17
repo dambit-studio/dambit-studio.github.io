@@ -520,6 +520,12 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .foot-sns a span{color:rgba(247,244,238,.5);font-size:.86em;letter-spacing:0}
 .foot-sns a:hover,.foot-sns a:hover span{color:var(--orange)}
 .foot-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:24px;font-size:.72rem;color:rgba(247,244,238,.42);letter-spacing:.02em}
+.foot-visits{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:14px;font-family:var(--ff-en);font-size:.62rem;font-weight:400;letter-spacing:.16em;text-transform:uppercase;color:rgba(247,244,238,.3);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;-webkit-font-feature-settings:"tnum" 1;opacity:0;transition:opacity .8s var(--ease)}
+.foot-visits[hidden]{display:none}
+.foot-visits.is-on{opacity:1}
+.foot-visits .fv-v{font-weight:500;letter-spacing:.03em;color:rgba(247,244,238,.56);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;-webkit-font-feature-settings:"tnum" 1}
+.foot-visits .fv-dot{width:2px;height:2px;border-radius:50%;background:rgba(247,244,238,.24);margin:0 3px}
+.foot-visits .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ---------- mobile sticky cta ---------- */
 .m-cta{
@@ -690,6 +696,7 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
   .foot-nav{order:3}
   .foot-sns{grid-column:1/-1;order:4;flex-direction:row;gap:24px}
   .foot-bottom{flex-direction:column;gap:6px;font-size:.68rem}
+  .foot-visits{justify-content:flex-start;margin-top:10px;font-size:.6rem}
 
   .m-cta{display:grid}
   .lb-prev,.lb-next{width:44px;height:44px}
