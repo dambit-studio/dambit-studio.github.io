@@ -217,7 +217,7 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .hero-figure{position:relative;margin:0}
 .hero-figure picture{display:block;overflow:hidden;background:var(--ivory-deep)}
 .hero-figure img{
-  width:100%;height:clamp(400px,72vh,720px);object-fit:cover;object-position:center 22%;
+  width:100%;height:clamp(400px,72vh,720px);object-fit:cover;object-position:center 50%;
   transform:scale(1.02);
 }
 .hero-figure figcaption{
@@ -586,7 +586,7 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
   .hero-badges li::before{width:4px;height:4px;margin-right:8px}
   .hero-cta{gap:10px}
   .hero-cta .btn{flex:1;min-width:140px}
-  .hero-figure img{height:clamp(340px,54vh,520px);object-position:center 24%}
+  .hero-figure img{height:clamp(340px,54vh,520px);object-position:center 50%}
   .hero-copy>.scroll-cue{display:none}
   .hero-figure figcaption{font-size:.6rem;margin-top:10px}
   .scroll-cue{display:none}
