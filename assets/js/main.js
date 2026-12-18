@@ -180,7 +180,8 @@
         if (!snapStage || window.innerWidth > 900) return;
         if (e.pointerType && e.pointerType === 'mouse') return;
         var box = snapStage.getBoundingClientRect();
-        if (box.bottom < 140 || box.top > window.innerHeight - 90) {
+        var shown = (Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0)) / box.height;
+        if (shown < 0.6) {
           snapStage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
         }
       });
