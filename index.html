@@ -422,51 +422,45 @@
           </h2>
           <p class="snap-lead reveal d2">
             스튜디오 밖으로 나갑니다.<br>
-            아이가 뛰는 골목, 익숙한 집 앞, 좋아하는 카페에서 그날의 공기를 그대로 담습니다.<br>
+            아이가 뛰는 골목, 익숙한 집 앞, 좋아하는 카페에서 그날의 공기를,<br class="lead-flow">
+            오늘이 가장 아름다울 때, 잊지 못할 때, 기억하고 싶을 때를<br class="lead-flow">
+            그대로 담습니다.<br>
             <strong>대전 전 지역은 출장비가 없습니다.</strong>
           </p>
           <div class="snap-index reveal d3" id="snapIndex">
-            <p class="si-head"><span>Snap Field Index</span><span class="si-hint"><span class="si-hint-desk">마우스 오버 · 탭</span><span class="si-hint-mob">탭해서 사진 바꾸기</span></span></p>
-            <ul class="si-list" aria-label="담빛 스냅 촬영 분야">
-              <li>
-                <button class="si-row" type="button" data-field="wedding" aria-controls="snapStage" aria-pressed="false">
-                  <span class="si-i">01</span>
-                  <span class="si-t">
-                    <span class="si-en">Wedding &amp; Ceremony</span>
-                    <span class="si-ko">웨딩 · 본식</span>
-                  </span>
-                  <span class="si-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg></span>
-                </button>
+            <p class="si-head"><span>Dambit Snap · Why Dambit</span><span>04 Reasons</span></p>
+            <ul class="si-list" aria-label="담빛 스냅 강점 4가지">
+              <li class="si-row is-on" tabindex="0">
+                <span class="si-i">01</span>
+                <span class="si-t">
+                  <span class="si-en">18 Years Experience</span>
+                  <span class="si-ko">18년 차 직접 촬영 · 편집</span>
+                  <span class="si-desc">디자이너·작가가 촬영부터 보정까지 직접 진행</span>
+                </span>
               </li>
-              <li>
-                <button class="si-row is-on" type="button" data-field="family" aria-controls="snapStage" aria-pressed="true">
-                  <span class="si-i">02</span>
-                  <span class="si-t">
-                    <span class="si-en">Dol · Reunion · Family</span>
-                    <span class="si-ko">돌 · 회고연 · 가족</span>
-                  </span>
-                  <span class="si-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg></span>
-                </button>
+              <li class="si-row" tabindex="0">
+                <span class="si-i">02</span>
+                <span class="si-t">
+                  <span class="si-en">Originals in 3 Days</span>
+                  <span class="si-ko">전체 원본 3일 내 전송</span>
+                  <span class="si-desc">기다림 없이 빠르게 받아보는 촬영 전체 원본</span>
+                </span>
               </li>
-              <li>
-                <button class="si-row" type="button" data-field="couple" aria-controls="snapStage" aria-pressed="false">
-                  <span class="si-i">03</span>
-                  <span class="si-t">
-                    <span class="si-en">Couple · Friendship · Maternity</span>
-                    <span class="si-ko">커플 · 우정 · 만삭</span>
-                  </span>
-                  <span class="si-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg></span>
-                </button>
+              <li class="si-row" tabindex="0">
+                <span class="si-i">03</span>
+                <span class="si-t">
+                  <span class="si-en">Fine Retouch &amp; Wood Frame</span>
+                  <span class="si-ko">정밀 보정 · 원목 액자</span>
+                  <span class="si-desc">한 컷씩 섬세한 색감·인물 보정과 원목 액자</span>
+                </span>
               </li>
-              <li>
-                <button class="si-row" type="button" data-field="business" aria-controls="snapStage" aria-pressed="false">
-                  <span class="si-i">04</span>
-                  <span class="si-t">
-                    <span class="si-en">Business · Event</span>
-                    <span class="si-ko">비즈니스 · 행사</span>
-                  </span>
-                  <span class="si-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg></span>
-                </button>
+              <li class="si-row" tabindex="0">
+                <span class="si-i">04</span>
+                <span class="si-t">
+                  <span class="si-en">Design Photobook</span>
+                  <span class="si-ko">디자인 포토북 제작</span>
+                  <span class="si-desc">단순 나열이 아닌 디자이너 편집 레이아웃 포토북</span>
+                </span>
               </li>
             </ul>
           </div>
@@ -476,47 +470,19 @@
           </div>
         </div>
 
-        <!-- 분야별 사진: 각 picture의 data-field(wedding·family·couple·business)와 아래 figcaption의
-             snap-cap data-field가 짝을 이룹니다. 실제 촬영본이 생기면 picture의 source/img만 바꾸고
-             --focus(잘라 볼 초점)와 sc-loc 위치 문구를 그 사진에 맞게 고쳐 주세요. -->
+        <!-- 대표 야외 스냅 1장 고정. 사진을 바꿀 때는 picture의 source·img와 아래 sc-loc 문구를 함께 고쳐 주세요. -->
         <figure class="snap-figure reveal d1">
           <div class="snap-media">
-            <div class="snap-stage" id="snapStage" role="group" aria-label="선택한 분야의 담빛 스냅 사진">
-              <picture class="snap-shot" data-field="wedding" style="--focus:50% 33%">
-                <source type="image/webp" srcset="assets/img/look-main-500.webp 500w, assets/img/look-main-800.webp 800w" sizes="(max-width: 900px) 100vw, 34vw">
-                <img src="assets/img/look-main-800.jpg" srcset="assets/img/look-main-500.jpg 500w, assets/img/look-main-800.jpg 800w" sizes="(max-width: 900px) 100vw, 34vw" alt="크림색 배경 앞에서 꽃병을 든 채 서 있는 담빛스튜디오 룩북 전신 컷" width="800" height="1200" loading="lazy" decoding="async">
-              </picture>
-              <picture class="snap-shot is-on" data-field="family" style="--focus:50% 45%">
+            <div class="snap-stage">
+              <picture>
                 <source type="image/webp" srcset="assets/img/snap-walk-500.webp 500w, assets/img/snap-walk-800.webp 800w" sizes="(max-width: 900px) 100vw, 34vw">
                 <img src="assets/img/snap-walk-800.jpg" srcset="assets/img/snap-walk-500.jpg 500w, assets/img/snap-walk-800.jpg 800w" sizes="(max-width: 900px) 100vw, 34vw" alt="나무가 있는 길을 걷는 두 아이의 야외 스냅" width="800" height="1131" loading="lazy" decoding="async">
               </picture>
-              <picture class="snap-shot" data-field="couple" style="--focus:50% 42%">
-                <source type="image/webp" srcset="assets/img/snap-golmok-500.webp 500w, assets/img/snap-golmok-800.webp 800w" sizes="(max-width: 900px) 100vw, 34vw">
-                <img src="assets/img/snap-golmok-800.jpg" srcset="assets/img/snap-golmok-500.jpg 500w, assets/img/snap-golmok-800.jpg 800w" sizes="(max-width: 900px) 100vw, 34vw" alt="가게 앞에서 나란히 서 있는 두 아이의 골목 스냅" width="800" height="1131" loading="lazy" decoding="async">
-              </picture>
-              <picture class="snap-shot" data-field="business" style="--focus:58% 52%">
-                <source type="image/webp" srcset="assets/img/studio-main-600.webp 600w, assets/img/studio-main-1000.webp 1000w, assets/img/studio-main-1400.webp 1400w" sizes="(max-width: 900px) 100vw, 34vw">
-                <img src="assets/img/studio-main-1000.jpg" alt="통유리창의 자연광과 소프트박스 조명이 들어온 담빛스튜디오 공간 전경" width="1000" height="750" loading="lazy" decoding="async">
-              </picture>
             </div>
           </div>
-          <figcaption class="snap-caps">
-            <span class="snap-cap" data-field="wedding" aria-hidden="true">
-              <span class="sc-line"><span class="sc-loc">담빛 스튜디오 · 룩북</span><span class="sc-fig">01 / 04</span></span>
-              <span class="sc-desc">야외·소규모 웨딩, 본식 스냅</span>
-            </span>
-            <span class="snap-cap is-on" data-field="family" aria-hidden="false">
-              <span class="sc-line"><span class="sc-loc">대전 유성 · 담빛 스냅</span><span class="sc-fig">02 / 04</span></span>
-              <span class="sc-desc">돌잔치, 회고연, 직계·단체 원판</span>
-            </span>
-            <span class="snap-cap" data-field="couple" aria-hidden="true">
-              <span class="sc-line"><span class="sc-loc">대전 유성 · 골목 스냅</span><span class="sc-fig">03 / 04</span></span>
-              <span class="sc-desc">자연스러운 야외 기념 스냅</span>
-            </span>
-            <span class="snap-cap" data-field="business" aria-hidden="true">
-              <span class="sc-line"><span class="sc-loc">담빛 스튜디오 · 공간</span><span class="sc-fig">04 / 04</span></span>
-              <span class="sc-desc">기업·매장·브랜드 출장 촬영</span>
-            </span>
+          <figcaption class="snap-cap">
+            <span class="sc-loc">대전 유성 · 담빛 스냅</span>
+            <span class="sc-fig">Dambit Snap</span>
           </figcaption>
         </figure>
       </div>

@@ -143,52 +143,34 @@
     selectTab('snap', false);
   }
 
-  /* ---------- snap field index (editorial table of contents) ---------- */
+  /* ---------- snap strengths index (editorial row highlight) ---------- */
   var snapIndex = doc.getElementById('snapIndex');
   if (snapIndex) {
     var snapRows = Array.prototype.slice.call(snapIndex.querySelectorAll('.si-row'));
-    var snapStage = doc.getElementById('snapStage');
-    var snapShots = snapStage ? Array.prototype.slice.call(snapStage.querySelectorAll('.snap-shot')) : [];
-    var snapCaps = Array.prototype.slice.call(doc.querySelectorAll('.snap-figure .snap-cap'));
-    var snapNow = '';
+    var snapLead = snapRows[0];
 
-    var paintField = function (key) {
-      if (!key || key === snapNow) return;
-      snapNow = key;
-      snapRows.forEach(function (row) {
-        var on = row.dataset.field === key;
-        row.classList.toggle('is-on', on);
-        row.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-      snapShots.forEach(function (shot) {
-        shot.classList.toggle('is-on', shot.dataset.field === key);
-      });
-      snapCaps.forEach(function (cap) {
-        var on = cap.dataset.field === key;
-        cap.classList.toggle('is-on', on);
-        cap.setAttribute('aria-hidden', on ? 'false' : 'true');
-      });
+    var lightRow = function (row) {
+      snapRows.forEach(function (r) { r.classList.toggle('is-on', r === row); });
     };
 
     snapRows.forEach(function (row) {
-      var key = row.dataset.field;
-      row.addEventListener('mouseenter', function () { paintField(key); });
-      row.addEventListener('focus', function () { paintField(key); });
-      row.addEventListener('click', function (e) {
-        paintField(key);
-        // on phones the photo sits above the index — bring the changed frame back into view
-        if (!snapStage || window.innerWidth > 900) return;
-        if (e.pointerType && e.pointerType === 'mouse') return;
-        var box = snapStage.getBoundingClientRect();
-        var shown = (Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0)) / box.height;
-        if (shown < 0.6) {
-          snapStage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-        }
-      });
+      row.addEventListener('mouseenter', function () { lightRow(row); });
+      row.addEventListener('focus', function () { lightRow(row); });
+      row.addEventListener('click', function () { lightRow(row); });
     });
 
-    var snapStart = snapRows.filter(function (r) { return r.classList.contains('is-on'); })[0];
-    if (snapStart) paintField(snapStart.dataset.field);
+    // a mouse leaving the list returns the glow to the first line;
+    // on touch screens the tapped line stays lit.
+    var hoverFine = window.matchMedia && window.matchMedia('(hover:hover)').matches;
+    if (hoverFine) {
+      snapIndex.addEventListener('mouseleave', function () {
+        if (doc.activeElement && snapIndex.contains(doc.activeElement)) return;
+        lightRow(snapLead);
+      });
+    }
+    snapIndex.addEventListener('focusout', function (e) {
+      if (!e.relatedTarget || !snapIndex.contains(e.relatedTarget)) lightRow(snapLead);
+    });
   }
 
   /* ---------- portfolio masonry (balanced columns) + category filter ---------- */
