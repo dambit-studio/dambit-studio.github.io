@@ -470,6 +470,7 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .steps li:hover .step-num{color:var(--orange);-webkit-text-stroke-color:var(--orange)}
 .steps h3{margin:22px 0 10px;font-size:var(--fs-h3);font-weight:600;letter-spacing:-0.03em}
 .steps p{font-size:.86rem;line-height:1.8;color:var(--muted);word-break:keep-all}
+.nb{white-space:nowrap}
 
 /* ---------- visit ---------- */
 .visit-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:clamp(32px,5vw,80px);align-items:start}
