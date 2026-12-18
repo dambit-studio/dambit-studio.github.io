@@ -415,7 +415,6 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
   font-feature-settings:"tnum";white-space:nowrap;
 }
 .pl-price .unit{font-family:var(--ff-kr);font-size:.58em;font-weight:400;color:var(--muted);margin-left:3px;letter-spacing:0}
-.pl-price .pl-tilde{font-weight:300;color:var(--muted-light)}
 .pl-quote{font-family:var(--ff-kr);font-size:.9rem;font-weight:500;color:var(--orange);letter-spacing:-0.01em}
 
 /* 추가 옵션·액자: 스냅 하단 01·02·03 안내와 같은 에디토리얼 2단 리스트 (흰 박스 대신 헤어라인 + 이름/금액 정렬) */
