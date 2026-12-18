@@ -401,9 +401,9 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 /* 상단 블록(아이브로·제목·가격)의 높이를 카드마다 같게 잡아
    가격 아래 구분선과 목록 첫 줄이 한 행의 3개 카드에서 같은 높이에 놓이게 한다 */
 .card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:1.75rem;margin-bottom:20px}
-.card-cat{font-family:var(--ff-en);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted-light)}
-.card-time{font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:100px;padding:3px 9px;white-space:nowrap}
-.card h3{font-size:1.05rem;font-weight:600;letter-spacing:-0.03em;line-height:1.4}
+.card-cat{font-family:var(--ff-en);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.card-time{font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:100px;padding:3px 9px;white-space:nowrap;line-height:1.4}
+.card h3{font-size:1.05rem;font-weight:600;letter-spacing:-0.03em;line-height:1.4;min-height:1.4em}
 .card h3 .a{font-family:var(--ff-en);font-weight:400;color:var(--muted);font-size:.85em;letter-spacing:0}
 .card-price{
   font-family:var(--ff-en);font-size:clamp(1.5rem,2.1vw,1.85rem);font-weight:500;letter-spacing:-0.03em;
@@ -420,14 +420,16 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
   position:absolute;top:-11px;right:18px;background:var(--orange);color:#fff;
   font-family:var(--ff-en);font-size:.58rem;letter-spacing:.16em;padding:4px 10px;border-radius:100px;
 }
-.card.is-dark{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
-.card.is-dark .card-cat{color:rgba(255,255,255,.65)}
-.card.is-dark .card-time{color:rgba(255,255,255,.85);border-color:rgba(255,255,255,.22)}
-.card.is-dark .card-price .unit{color:rgba(247,244,238,.5)}
-.card.is-dark .card-spec{border-color:rgba(255,255,255,.14)}
-.card.is-dark .card-spec li{color:rgba(247,244,238,.66)}
-.card.card-quote{border-style:dashed;background:transparent;justify-content:flex-start}
+/* 시그니처 카드(포토북 스냅): 다른 카드와 같은 화이트로 통일하고 작은 오렌지 포인트만 남김 */
+.card.is-signature .card-sig{
+  display:inline-block;margin-left:8px;padding-left:8px;border-left:1px solid rgba(233,96,37,.45);
+  font-style:normal;font-size:.92em;letter-spacing:.18em;color:var(--orange);
+}
+/* 맞춤 견적 카드: 점선 테두리는 유지하되 밝은 카드들과 같은 톤으로 맞춤 */
+.card.card-quote{border-style:dashed;border-color:rgba(29,29,31,.26);background:rgba(255,255,255,.62)}
+.card.card-quote .card-time{color:var(--orange);border-color:rgba(233,96,37,.45);background:rgba(233,96,37,.05)}
 .card.card-quote .card-price{display:flex;align-items:center}
+.card.card-quote .card-spec{border-top-color:var(--line)}
 
 .snap-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,3vw,40px);margin-top:clamp(26px,3.4vw,40px);border-top:1px solid var(--line);padding-top:26px}
 .n-idx{font-family:var(--ff-en);font-size:.64rem;letter-spacing:.18em;color:var(--orange)}
@@ -668,7 +670,7 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 
   .snap-cards{grid-template-columns:1fr;gap:12px}
   .card{padding:22px}
-  .card h3{font-size:1rem}
+  .card h3{font-size:1rem;min-height:1.4em}
   .card-price{margin:10px 0 16px}
 
   .snap-notes{grid-template-columns:1fr;gap:0}
