@@ -401,17 +401,21 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
   transition:padding-left .45s var(--ease),background .45s var(--ease);
 }
 .price-list>li:hover{padding-left:18px;background:linear-gradient(to right,rgba(255,255,255,.85),rgba(255,255,255,0))}
+/* 마지막 행의 아래선은 추가 옵션 블록의 위선과 겹치므로 추가 옵션 쪽 선 하나만 남긴다 */
+.price-list>li:last-child{border-bottom:0}
 .pl-name h3{font-size:clamp(1.02rem,1.35vw,1.22rem);font-weight:600;letter-spacing:-0.028em}
 .pl-name p{margin-top:5px;font-size:.8rem;color:var(--muted);letter-spacing:-0.005em}
 .pl-count{font-size:.82em;font-weight:400;color:var(--muted);letter-spacing:0}
 .pl-spec{margin-top:9px;display:flex;flex-direction:column;gap:5px}
 .pl-spec li{position:relative;padding-left:13px;font-size:.8rem;color:var(--muted);line-height:1.65;word-break:keep-all;text-wrap:pretty}
 .pl-spec li::before{content:"";position:absolute;left:0;top:.72em;width:5px;height:1px;background:var(--orange)}
+.pl-spec .pl-opt{white-space:nowrap}
 .pl-price{
   font-family:var(--ff-en);font-size:clamp(1.15rem,1.7vw,1.5rem);font-weight:500;letter-spacing:-0.02em;
   font-feature-settings:"tnum";white-space:nowrap;
 }
 .pl-price .unit{font-family:var(--ff-kr);font-size:.58em;font-weight:400;color:var(--muted);margin-left:3px;letter-spacing:0}
+.pl-price .pl-tilde{font-weight:300;color:var(--muted-light)}
 .pl-quote{font-family:var(--ff-kr);font-size:.9rem;font-weight:500;color:var(--orange);letter-spacing:-0.01em}
 
 /* 추가 옵션·액자: 스냅 하단 01·02·03 안내와 같은 에디토리얼 2단 리스트 (흰 박스 대신 헤어라인 + 이름/금액 정렬) */
@@ -771,6 +775,12 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 
 @media (max-width:480px){
   .snap-lead .lead-flow{display:none}
+  /* 요금 행 폰 폭: 제목·가격을 한 줄에 두고 상세는 전체 폭으로 내려 어색한 줄바꿈을 막는다 */
+  .price-list>li{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name price" "spec spec";column-gap:14px;row-gap:0}
+  .pl-name{display:contents}
+  .pl-name h3{grid-area:name}
+  .pl-price{grid-area:price;justify-self:end;margin-top:0}
+  .pl-spec{grid-area:spec}
 }
 @media (max-width:420px){
   .hero-badges{grid-template-columns:1fr}
