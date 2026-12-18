@@ -371,14 +371,18 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 @keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 .price-list{border-top:1px solid var(--line)}
-.price-list li{
+.price-list>li{
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;
   padding:clamp(20px,2.4vw,28px) 0;border-bottom:1px solid var(--line);
   transition:padding-left .45s var(--ease),background .45s var(--ease);
 }
-.price-list li:hover{padding-left:18px;background:linear-gradient(to right,rgba(255,255,255,.85),rgba(255,255,255,0))}
+.price-list>li:hover{padding-left:18px;background:linear-gradient(to right,rgba(255,255,255,.85),rgba(255,255,255,0))}
 .pl-name h3{font-size:clamp(1.02rem,1.35vw,1.22rem);font-weight:600;letter-spacing:-0.028em}
 .pl-name p{margin-top:5px;font-size:.8rem;color:var(--muted);letter-spacing:-0.005em}
+.pl-count{font-size:.82em;font-weight:400;color:var(--muted);letter-spacing:0}
+.pl-spec{margin-top:9px;display:flex;flex-direction:column;gap:5px}
+.pl-spec li{position:relative;padding-left:13px;font-size:.8rem;color:var(--muted);line-height:1.65;word-break:keep-all;text-wrap:pretty}
+.pl-spec li::before{content:"";position:absolute;left:0;top:.72em;width:5px;height:1px;background:var(--orange)}
 .pl-price{
   font-family:var(--ff-en);font-size:clamp(1.15rem,1.7vw,1.5rem);font-weight:500;letter-spacing:-0.02em;
   font-feature-settings:"tnum";white-space:nowrap;
@@ -389,8 +393,10 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .option-note{margin-top:26px;padding:22px 26px;background:var(--white);border:1px solid var(--line-soft);border-radius:2px;display:flex;gap:24px;align-items:baseline;flex-wrap:wrap}
 .on-title{font-family:var(--ff-en);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);font-weight:500;white-space:nowrap}
 .option-note p:last-child{font-size:.84rem;color:var(--muted);flex:1;min-width:240px;word-break:keep-all}
+.option-note + .option-note{margin-top:10px}
 
 /* snap cards */
+.price-intro{margin:0 0 clamp(18px,2.2vw,26px);font-size:.84rem;color:var(--muted);line-height:1.8;word-break:keep-all;text-wrap:pretty}
 .snap-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.5vw,20px);align-items:stretch}
 .card{
   position:relative;background:var(--white);border:1px solid var(--line-soft);border-radius:2px;
@@ -412,7 +418,7 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 }
 .card-price .unit{font-family:var(--ff-kr);font-size:.46em;font-weight:400;color:var(--muted);margin-left:3px;letter-spacing:0}
 .card-spec{flex:1 1 auto;border-top:1px solid var(--line-soft);padding-top:16px;display:flex;flex-direction:column;gap:7px}
-.card-spec li{position:relative;padding-left:14px;font-size:.8rem;color:var(--muted)}
+.card-spec li{position:relative;padding-left:14px;font-size:.8rem;color:var(--muted);line-height:1.65;word-break:keep-all;text-wrap:pretty}
 .card-spec li::before{content:"";position:absolute;left:0;top:.7em;width:5px;height:1px;background:var(--orange)}
 .card.is-best{border-color:rgba(233,96,37,.5)}
 .card.is-best::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--orange);border-radius:1px 1px 0 0}
@@ -436,6 +442,7 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .n-idx{font-family:var(--ff-en);font-size:.64rem;letter-spacing:.18em;color:var(--orange)}
 .n-title{font-size:.9rem;font-weight:600;margin:8px 0 4px;letter-spacing:-0.02em}
 .snap-notes p:last-child{font-size:.8rem;color:var(--muted);line-height:1.75;word-break:keep-all}
+.snap-foot{margin-top:16px;font-size:.8rem;color:var(--muted);line-height:1.75;word-break:keep-all;text-wrap:pretty}
 
 /* ---------- process ---------- */
 .process{background:var(--ivory-deep);border-top:1px solid transparent}
@@ -680,6 +687,8 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
   .card{padding:22px}
   .card h3{font-size:1rem;min-height:1.4em}
   .card-price{margin:10px 0 16px}
+  .price-list>li{align-items:start;gap:14px}
+  .pl-price{margin-top:2px}
 
   .snap-notes{grid-template-columns:1fr;gap:0}
   .snap-notes li{padding:16px 0;border-bottom:1px solid var(--line-soft)}
