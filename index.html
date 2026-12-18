@@ -21,10 +21,9 @@
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preload" as="image" href="assets/img/hero-1200.webp" imagesrcset="assets/img/hero-640.webp 640w, assets/img/hero-900.webp 900w, assets/img/hero-1200.webp 1200w" imagesizes="(max-width: 900px) 100vw, 46vw">
 <link rel="stylesheet" href="assets/css/style.css">
-<link rel="preconnect" href="https://unpkg.com" crossorigin>
-<link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+<link rel="preconnect" href="https://dapi.kakao.com" crossorigin>
+<link rel="preconnect" href="https://t1.daumcdn.net" crossorigin>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=f525be69db9bd4dd4e4ff0fcf5a83030&amp;autoload=false" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -698,6 +697,7 @@
               <p class="map-hint" id="mapHint">지도를 눌러 확대 · 이동</p>
             </div>
             <div class="map-actions">
+              <a href="https://map.kakao.com/link/to/%EB%8B%B4%EB%B9%9B%EC%8A%A4%ED%8A%9C%EB%94%94%EC%98%A4,36.4210244,127.3974546" target="_blank" rel="noopener">카카오맵</a>
               <a href="https://map.naver.com/p/search/%EB%8B%B4%EB%B9%9B%EC%8A%A4%ED%8A%9C%EB%94%94%EC%98%A4" target="_blank" rel="noopener">네이버 지도</a>
               <a href="https://www.google.com/maps/search/?api=1&amp;query=%EB%8B%B4%EB%B9%9B%EC%8A%A4%ED%8A%9C%EB%94%94%EC%98%A4%2C%20%EB%8C%80%EC%A0%84%20%EC%9C%A0%EC%84%B1%EA%B5%AC%20%EC%9A%A9%EC%82%B02%EB%A1%9C%2016-1" target="_blank" rel="noopener">구글 지도</a>
             </div>

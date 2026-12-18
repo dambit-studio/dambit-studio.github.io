@@ -333,84 +333,208 @@
   }
 
   /* ---------- live location map ---------- */
+  // the visit map runs on the kakao maps js sdk. kakao serves the sdk only when the
+  // app's 카카오맵 service is switched on and the web domain is registered in the kakao
+  // developers console, so a failed load falls back to the leaflet + openstreetmap
+  // map the site used before. nothing else on the page uses leaflet, so it is pulled
+  // in only when that fallback actually runs.
   (function () {
     var el = doc.getElementById('studioMap');
     if (!el) return;
-    if (!window.L) {
-      el.innerHTML = '<p class="map-off">지도를 불러오지 못했습니다.<br>아래 네이버·구글 지도를 이용해 주세요.</p>';
-      return;
-    }
     var hint = doc.getElementById('mapHint');
-    var studio = [36.4210244, 127.3974546];
-    var outlet = [36.4235737, 127.3985412];
-    var high = [36.4209595, 127.3958696];
-    var elem = [36.4200981, 127.3949054];
-    var home = [36.4201304, 127.3983977];
 
-    var map = L.map(el, {
-      center: [36.4218, 127.3967],
-      zoom: 16,
-      zoomSnap: 0.5,
-      scrollWheelZoom: false,
-      worldCopyJump: true
-    });
+    // 담빛스튜디오 · 대전 유성구 용산2로 16-1, 1층 102호
+    var studio = { lat: 36.4210244, lng: 127.3974546 };
+    var outlet = { lat: 36.4235737, lng: 127.3985412 };   // 현대프리미엄아울렛 대전점
+    var high = { lat: 36.4209595, lng: 127.3958696 };     // 용산고등학교
+    var elem = { lat: 36.4200981, lng: 127.3949054 };     // 용산초등학교
+    var home = { lat: 36.4201304, lng: 127.3983977 };     // 주변 대단지 아파트
+    var frame = [studio, outlet, high, elem, home];
+    var touchFirst = window.matchMedia('(pointer: coarse)').matches;
+    var settled = false;                                  // one of the two maps owns the container
 
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
+    function hideHint() { if (hint) hint.classList.add('is-hidden'); }
 
-    L.marker(studio, {
-      title: '담빛스튜디오',
-      keyboard: false,
-      zIndexOffset: 600,
-      icon: L.divIcon({
-        className: 'map-pin',
-        html: '<span class="mp-ring"></span><span class="mp-dot"></span>',
-        iconSize: [0, 0],
-        iconAnchor: [0, 0]
-      })
-    }).addTo(map).bindTooltip('dambit studio.', {
-      permanent: true, direction: 'top', offset: [0, -16],
-      className: 'map-tip map-tip-main'
-    });
+    function giveUp() {
+      el.innerHTML = '<p class="map-off">지도를 불러오지 못했습니다.<br>아래 지도를 눌러 위치를 확인해 주세요.</p>';
+      if (hint) hint.remove();
+    }
 
-    function neighbour(latlng, name, dir, cls) {
-      L.circleMarker(latlng, {
-        radius: 4.5, color: '#E96025', weight: 1.6, fillColor: '#FFFFFF', fillOpacity: 1
-      }).addTo(map).bindTooltip(name, {
-        permanent: true, direction: dir, offset: [8, 0],
-        className: 'map-tip map-tip-nb ' + cls
+    /* ---------- kakao maps ---------- */
+    function buildKakao(api) {
+      var map = new api.Map(el, {
+        center: new api.LatLng(studio.lat, studio.lng),
+        level: 3,
+        draggable: !touchFirst,
+        zoomable: false
+      });
+      map.addControl(new api.ZoomControl(), api.ControlPosition.LEFT);
+
+      // fit the studio and its neighbourhood landmarks, then keep the zoom at 3~4
+      // so the outlet, the schools and the housing blocks stay on screen
+      var bounds = new api.LatLngBounds();
+      for (var i = 0; i < frame.length; i++) bounds.extend(new api.LatLng(frame[i].lat, frame[i].lng));
+      map.setBounds(bounds, 56, 56, 56, 56);
+      var lv = map.getLevel();
+      if (lv < 3) map.setLevel(3);
+      else if (lv > 4) map.setLevel(4);
+
+      var pin = doc.createElement('div');
+      pin.className = 'map-pin';
+      pin.innerHTML = '<span class="mp-ring" aria-hidden="true"></span>' +
+        '<span class="mp-dot" aria-hidden="true"></span>' +
+        '<span class="mp-label">담빛스튜디오 · 용산2로 16-1</span>';
+      new api.CustomOverlay({
+        position: new api.LatLng(studio.lat, studio.lng),
+        content: pin,
+        zIndex: 20
+      }).setMap(map);
+
+      // a one-finger drag would swallow the page scroll on a phone, so the map only
+      // starts panning and wheel-zooming once the visitor taps it on purpose
+      var awake = false;
+      function wake() {
+        hideHint();
+        if (awake) return;
+        awake = true;
+        map.setZoomable(true);
+        if (touchFirst) map.setDraggable(true);
+      }
+      api.event.addListener(map, 'click', wake);
+      el.addEventListener('pointerdown', wake, { once: true });
+
+      window.addEventListener('load', function () { map.relayout(); });
+      var rt = null;
+      window.addEventListener('resize', function () {
+        clearTimeout(rt);
+        rt = setTimeout(function () { map.relayout(); }, 180);
       });
     }
-    neighbour(home, '대단지 아파트', 'left', 'map-tip-home');
-    neighbour(outlet, '현대프리미엄아울렛', 'left', 'map-tip-outlet');
-    neighbour(high, '용산고등학교', 'top', '');
-    neighbour(elem, '용산초등학교', 'bottom', '');
 
-    map.fitBounds(L.latLngBounds([studio, outlet, high, elem, home]), {
-      padding: [46, 46], maxZoom: 16
-    });
+    function startKakao() {
+      var api = window.kakao && window.kakao.maps;
+      if (!api || settled) return;
 
-    function wake() {
-      if (!map.scrollWheelZoom.enabled()) map.scrollWheelZoom.enable();
-      if (touchFirst) map.dragging.enable();
-      if (hint) hint.classList.add('is-hidden');
+      // if the sdk stalls (blocked key, network) the fallback takes over instead of
+      // leaving an empty box behind the hint
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        el.innerHTML = '';
+        startLeaflet();
+      }, 5000);
+
+      try {
+        api.load(function () {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          try {
+            buildKakao(api);
+            settled = true;
+          } catch (e) {
+            el.innerHTML = '';
+            startLeaflet();
+          }
+        });
+      } catch (e) {
+        clearTimeout(timer);
+        done = true;
+        startLeaflet();
+      }
     }
-    // on a phone a one-finger drag would swallow the page scroll, so the map only
-    // starts panning once the visitor taps it on purpose
-    var touchFirst = L.Browser.mobile || window.matchMedia('(pointer: coarse)').matches;
-    if (touchFirst) map.dragging.disable();
 
-    map.on('click focus', wake);
-    el.addEventListener('pointerdown', wake, { once: true });
+    /* ---------- fallback: leaflet + openstreetmap ---------- */
+    function startLeaflet() {
+      if (settled) return;
+      settled = true;
+      el.setAttribute('data-map', 'osm');
 
-    window.addEventListener('load', function () { map.invalidateSize(); });
-    var rt = null;
-    window.addEventListener('resize', function () {
-      clearTimeout(rt);
-      rt = setTimeout(function () { map.invalidateSize(); }, 180);
-    });
+      var css = doc.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+      css.crossOrigin = '';
+      doc.head.appendChild(css);
+
+      var js = doc.createElement('script');
+      js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      js.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+      js.crossOrigin = '';
+      js.onload = buildLeaflet;
+      js.onerror = giveUp;
+      doc.head.appendChild(js);
+    }
+
+    function buildLeaflet() {
+      if (!window.L) { giveUp(); return; }
+
+      var map = L.map(el, {
+        center: [36.4218, 127.3967],
+        zoom: 16,
+        zoomSnap: 0.5,
+        scrollWheelZoom: false,
+        worldCopyJump: true
+      });
+
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+
+      L.marker([studio.lat, studio.lng], {
+        title: '담빛스튜디오',
+        keyboard: false,
+        zIndexOffset: 600,
+        icon: L.divIcon({
+          className: 'map-pin',
+          html: '<span class="mp-ring"></span><span class="mp-dot"></span>',
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
+        })
+      }).addTo(map).bindTooltip('dambit studio.', {
+        permanent: true, direction: 'top', offset: [0, -16],
+        className: 'map-tip map-tip-main'
+      });
+
+      function neighbour(p, name, dir, cls) {
+        L.circleMarker([p.lat, p.lng], {
+          radius: 4.5, color: '#E96025', weight: 1.6, fillColor: '#FFFFFF', fillOpacity: 1
+        }).addTo(map).bindTooltip(name, {
+          permanent: true, direction: dir, offset: [8, 0],
+          className: 'map-tip map-tip-nb ' + cls
+        });
+      }
+      neighbour(home, '대단지 아파트', 'left', 'map-tip-home');
+      neighbour(outlet, '현대프리미엄아울렛', 'left', 'map-tip-outlet');
+      neighbour(high, '용산고등학교', 'top', '');
+      neighbour(elem, '용산초등학교', 'bottom', '');
+
+      map.fitBounds(L.latLngBounds([studio, outlet, high, elem, home].map(function (p) {
+        return [p.lat, p.lng];
+      })), { padding: [46, 46], maxZoom: 16 });
+
+      function wake() {
+        if (!map.scrollWheelZoom.enabled()) map.scrollWheelZoom.enable();
+        if (touchFirst) map.dragging.enable();
+        hideHint();
+      }
+      if (touchFirst) map.dragging.disable();
+
+      map.on('click focus', wake);
+      el.addEventListener('pointerdown', wake, { once: true });
+
+      window.addEventListener('load', function () { map.invalidateSize(); });
+      var rt = null;
+      window.addEventListener('resize', function () {
+        clearTimeout(rt);
+        rt = setTimeout(function () { map.invalidateSize(); }, 180);
+      });
+    }
+
+    if (window.kakao && window.kakao.maps) startKakao();
+    else startLeaflet();
   })();
 
   /* ---------- footer visit counter ---------- */
