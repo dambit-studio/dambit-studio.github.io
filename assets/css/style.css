@@ -481,6 +481,11 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .map-canvas .leaflet-bar a{background:rgba(252,250,246,.97)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important;width:32px!important;height:32px!important;line-height:32px!important;font-size:17px!important;font-weight:400}
 .map-canvas .leaflet-bar a:last-child{border-bottom:0!important}
 .map-canvas .leaflet-bar a:hover{background:var(--orange)!important;color:#fff!important}
+/* kakao zoom control: keep the sdk control, drop its long slider and put it on the site palette */
+.map-canvas button+div{display:none}
+.map-canvas button{background-color:rgba(252,250,246,.98)!important;border-color:var(--line)!important}
+.map-canvas button:first-of-type{border-radius:2px 2px 0 0!important}
+.map-canvas button:last-of-type{border-radius:0 0 2px 2px!important}
 .map-hint{position:absolute;right:12px;top:12px;z-index:450;margin:0;background:rgba(29,29,31,.74);color:var(--ivory);font-size:.64rem;letter-spacing:.02em;padding:6px 11px;border-radius:100px;pointer-events:none;transition:opacity .45s var(--ease),transform .45s var(--ease)}
 .map-hint.is-hidden{opacity:0;transform:translateY(5px)}
 /* studio pin */
