@@ -682,6 +682,81 @@
     });
   })();
 
+  /* ---------- share ---------- */
+  // phones with the web share api open the native sheet (kakao talk, messages...);
+  // everywhere else, or when the sheet fails, the page address is copied instead.
+  (function () {
+    var buttons = Array.prototype.slice.call(doc.querySelectorAll('[data-share]'));
+    var toast = doc.getElementById('shareToast');
+    if (!buttons.length) return;
+
+    var SHARE_URL = 'https://dambit-studio.github.io/';
+    var SHARE_TITLE = '담빛스튜디오 | 대전 유성 사진스튜디오 · 담빛 스냅';
+    var SHARE_TEXT = '빛나는 순간을 담다, 오늘이 가장 빛나는 날. 대전 유성 사진스튜디오 담빛스튜디오.';
+    var toastTimer = null;
+
+    function say(msg) {
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('is-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove('is-show'); }, 2000);
+    }
+
+    function legacyCopy() {
+      var ta = doc.createElement('textarea');
+      ta.value = SHARE_URL;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      doc.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, SHARE_URL.length);
+      var ok = false;
+      try { ok = doc.execCommand('copy'); } catch (e) { ok = false; }
+      doc.body.removeChild(ta);
+      return ok;
+    }
+
+    function copyLink() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(SHARE_URL).then(function () {
+          say('링크가 복사되었습니다');
+        }, function () {
+          if (legacyCopy()) say('링크가 복사되었습니다');
+          else say('주소를 복사하지 못했습니다');
+        });
+      }
+      if (legacyCopy()) say('링크가 복사되었습니다');
+      else say('주소를 복사하지 못했습니다');
+    }
+
+    function share() {
+      if (navigator.share) {
+        var p;
+        try {
+          p = navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL });
+        } catch (e) {
+          copyLink();
+          return;
+        }
+        if (p && typeof p.then === 'function') {
+          p.then(function () {}, function (err) {
+            if (err && err.name === 'AbortError') return;   // the visitor closed the share sheet
+            copyLink();
+          });
+        }
+        return;
+      }
+      copyLink();
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', share);
+    });
+  })();
+
   /* ---------- year ---------- */
   var year = doc.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
