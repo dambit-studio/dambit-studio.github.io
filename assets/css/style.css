@@ -613,16 +613,19 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .m-cta-book{background:var(--ink);color:var(--ivory)}
 
 /* ---------- toast ---------- */
+/* 짧은 안내는 화면 하단이 아니라 누른 버튼 바로 위·아래에 붙어 2초간 떴다 사라진다 (위치는 main.js가 계산) */
 .toast{
-  position:fixed;left:50%;bottom:clamp(24px,4vh,40px);z-index:110;
+  position:fixed;left:0;top:0;z-index:110;
   margin:0;padding:11px 22px;border-radius:100px;
   background:var(--ink);color:var(--ivory);
   font-size:.82rem;font-weight:500;letter-spacing:-0.005em;line-height:1.4;white-space:nowrap;
   box-shadow:0 14px 34px -16px rgba(29,29,31,.55);
-  opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,10px);
-  transition:opacity .35s var(--ease),transform .35s var(--ease),visibility .35s;
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px);
+  transition:opacity .3s var(--ease),transform .3s var(--ease),visibility .3s;
 }
-.toast.is-show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toast.is-show{opacity:1;visibility:visible;transform:none}
+/* 어두운 푸터 위에 걸리면 아이보리 말풍선으로 반전 */
+.toast.is-light{background:var(--ivory);color:var(--ink);box-shadow:0 14px 34px -12px rgba(0,0,0,.5)}
 
 /* ---------- lightbox ---------- */
 .lightbox{
@@ -792,7 +795,6 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 
   .m-cta{display:grid}
   .share-ic{width:40px;height:40px}
-  .toast{bottom:calc(82px + env(safe-area-inset-bottom))}
   .lb-prev,.lb-next{width:44px;height:44px}
 }
 

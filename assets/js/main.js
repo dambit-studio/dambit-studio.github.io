@@ -695,9 +695,27 @@
     var SHARE_TEXT = '빛나는 순간을 담다, 오늘이 가장 빛나는 날. 대전 유성 사진스튜디오 담빛스튜디오.';
     var toastTimer = null;
 
-    function say(msg) {
+    function say(msg, anchor) {
       if (!toast) return;
       toast.textContent = msg;
+
+      // place the toast right above or below the button that was pressed, kept on
+      // screen; over the dark footer it flips to the ivory pill so it stays legible
+      var r = anchor.getBoundingClientRect();
+      var tw = toast.offsetWidth;
+      var th = toast.offsetHeight;
+      var vw = doc.documentElement.clientWidth;
+      var vh = window.innerHeight;
+      var below = r.bottom + 10;
+      var above = r.top - th - 10;
+      var top = (below + th > vh - 10 && above >= 8) ? above : below;
+      var left = r.left + r.width / 2 - tw / 2;
+      left = Math.max(12, Math.min(left, vw - tw - 12));
+      toast.style.left = left + 'px';
+      toast.style.top = top + 'px';
+      var foot = doc.querySelector('.site-foot');
+      toast.classList.toggle('is-light', !!(foot && top + th > foot.getBoundingClientRect().top));
+
       toast.classList.add('is-show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(function () { toast.classList.remove('is-show'); }, 2000);
@@ -719,37 +737,38 @@
       return ok;
     }
 
-    function copyLink() {
+    function copyLink(anchor) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         return navigator.clipboard.writeText(SHARE_URL).then(function () {
-          say('링크가 복사되었습니다');
+          say('링크가 복사되었습니다', anchor);
         }, function () {
-          if (legacyCopy()) say('링크가 복사되었습니다');
-          else say('주소를 복사하지 못했습니다');
+          if (legacyCopy()) say('링크가 복사되었습니다', anchor);
+          else say('주소를 복사하지 못했습니다', anchor);
         });
       }
-      if (legacyCopy()) say('링크가 복사되었습니다');
-      else say('주소를 복사하지 못했습니다');
+      if (legacyCopy()) say('링크가 복사되었습니다', anchor);
+      else say('주소를 복사하지 못했습니다', anchor);
     }
 
-    function share() {
+    function share(e) {
+      var anchor = e.currentTarget;
       if (navigator.share) {
         var p;
         try {
           p = navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL });
-        } catch (e) {
-          copyLink();
+        } catch (err) {
+          copyLink(anchor);
           return;
         }
         if (p && typeof p.then === 'function') {
           p.then(function () {}, function (err) {
             if (err && err.name === 'AbortError') return;   // the visitor closed the share sheet
-            copyLink();
+            copyLink(anchor);
           });
         }
         return;
       }
-      copyLink();
+      copyLink(anchor);
     }
 
     buttons.forEach(function (btn) {
