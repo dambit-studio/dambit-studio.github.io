@@ -450,18 +450,41 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 /* snap cards */
 .price-intro{margin:0 0 clamp(18px,2.2vw,26px);font-size:.84rem;color:var(--muted);line-height:1.8;word-break:keep-all;text-wrap:pretty}
 .snap-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.5vw,20px);align-items:stretch}
-/* 기본은 페이지 바탕(아이보리)에 투명하게 두고, 호버하면 스튜디오 요금 목록처럼 흰색 배경으로 바뀐다 */
+/* 기본은 페이지 바탕(아이보리)에 투명하게 두고, 호버하면 스튜디오 요금 목록처럼 흰색 배경으로 바뀐다.
+   호버 모션은 마우스·트랙패드(hover:hover)에서만 켜서 터치 기기에 흰 배경·리프트가 남지 않게 한다 */
 .card{
   position:relative;background:transparent;border:1px solid var(--line-soft);border-radius:2px;
   padding:clamp(22px,2.4vw,32px);display:flex;flex-direction:column;
-  transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s,background-color .45s var(--ease);
+  transition:transform .34s var(--ease),box-shadow .34s var(--ease),border-color .34s var(--ease),background-color .34s var(--ease);
 }
-.card:hover{background:var(--white);transform:translateY(-4px);box-shadow:0 18px 44px -28px rgba(29,29,31,.45);border-color:var(--line)}
+/* 카드 상단 포인트 라인: 호버하면 왼쪽에서 오른쪽으로 그어지듯 나타난다 (BEST 카드는 기본부터 켜져 있음) */
+.card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--orange);border-radius:1px 1px 0 0;
+  transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease);
+}
+/* 호버 액션: 6px 리프트 + 흰 배경 + 또렷한 테두리·그림자, BEST 카드는 오렌지 테두리·그림자 */
+@media (hover:hover){
+  .card:hover{
+    background:var(--white);transform:translateY(-6px);border-color:rgba(29,29,31,.24);
+    box-shadow:0 22px 42px -26px rgba(29,29,31,.42),0 3px 8px -4px rgba(29,29,31,.12);
+  }
+  /* .js .reveal.is-in의 transform:none(특이도 0,3,0)보다 한 단계 높게 잡아 리프트가 실제로 먹게 한다 */
+  .js .reveal.is-in.card:hover{transform:translateY(-6px)}
+  .card:hover::before{transform:scaleX(1)}
+  .card:hover .card-spec li::before{width:11px}
+  .card:hover .card-time{color:var(--ink);border-color:rgba(29,29,31,.24)}
+  .card.is-best:hover{
+    border-color:var(--orange);
+    box-shadow:0 22px 44px -24px rgba(233,96,37,.4),0 4px 12px -6px rgba(233,96,37,.16);
+  }
+  .card.is-best:hover .best-tag{box-shadow:0 6px 14px -6px rgba(233,96,37,.55)}
+  .card.is-signature:hover .card-sig{border-left-color:var(--orange)}
+}
 /* 상단 블록(아이브로·제목·가격)의 높이를 카드마다 같게 잡아
    가격 아래 구분선과 목록 첫 줄이 한 행의 3개 카드에서 같은 높이에 놓이게 한다 */
 .card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:1.75rem;margin-bottom:20px}
 .card-cat{font-family:var(--ff-en);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.card-time{font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:100px;padding:3px 9px;white-space:nowrap;line-height:1.4}
+.card-time{font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:100px;padding:3px 9px;white-space:nowrap;line-height:1.4;transition:color .34s var(--ease),border-color .34s var(--ease)}
 .card h3{font-size:1.05rem;font-weight:600;letter-spacing:-0.03em;line-height:1.4;min-height:1.4em}
 .card h3 .a{font-family:var(--ff-en);font-weight:400;color:var(--muted);font-size:.85em;letter-spacing:0}
 .card-price{
@@ -472,17 +495,19 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .card-price .unit{font-family:var(--ff-kr);font-size:.46em;font-weight:400;color:var(--muted);margin-left:3px;letter-spacing:0}
 .card-spec{flex:1 1 auto;border-top:1px solid var(--line-soft);padding-top:16px;display:flex;flex-direction:column;gap:7px}
 .card-spec li{position:relative;padding-left:14px;font-size:.8rem;color:var(--muted);line-height:1.65;word-break:keep-all;text-wrap:pretty}
-.card-spec li::before{content:"";position:absolute;left:0;top:.7em;width:5px;height:1px;background:var(--orange)}
+.card-spec li::before{content:"";position:absolute;left:0;top:.7em;width:5px;height:1px;background:var(--orange);transition:width .34s var(--ease)}
 .card.is-best{border-color:rgba(233,96,37,.5)}
-.card.is-best::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--orange);border-radius:1px 1px 0 0}
+.card.is-best::before{height:3px;transform:scaleX(1)}
 .best-tag{
   position:absolute;top:-11px;right:18px;background:var(--orange);color:#fff;
   font-family:var(--ff-en);font-size:.58rem;letter-spacing:.16em;padding:4px 10px;border-radius:100px;
+  transition:box-shadow .34s var(--ease);
 }
 /* 시그니처 카드(포토북 스냅): 다른 카드와 같은 화이트로 통일하고 작은 오렌지 포인트만 남김 */
 .card.is-signature .card-sig{
   display:inline-block;margin-left:8px;padding-left:8px;border-left:1px solid rgba(233,96,37,.45);
   font-style:normal;font-size:.92em;letter-spacing:.18em;color:var(--orange);
+  transition:border-left-color .34s var(--ease);
 }
 /* 맞춤 견적 카드: 나머지 카드와 같은 순백 배경·실선 테두리, 가격만 숫자 대신 문장으로 */
 .card-price.is-quote{
@@ -654,8 +679,12 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .reveal{opacity:1;transform:none}
 .js .reveal{opacity:0;transform:translateY(26px);transition:opacity .95s var(--ease),transform .95s var(--ease)}
 .js .reveal.is-in{opacity:1;transform:none}
-/* .js .reveal의 transition이 카드의 호버 전환(배경·그림자·테두리)을 덮지 않게 유지 */
-.js .reveal.card{transition:opacity .95s var(--ease),transform .95s var(--ease),box-shadow .5s var(--ease),border-color .5s,background-color .45s var(--ease)}
+/* .js .reveal의 transition이 카드의 호버 전환(배경·그림자·테두리)을 덮지 않게 유지.
+   카드 등장은 transition 대신 keyframes 애니메이션으로 처리해, 등장이 끝난 뒤에는
+   호버 리프트의 transform 전환(.34s)이 그대로 살아나게 한다 */
+.js .reveal.card{opacity:0;transform:translateY(26px);transition:transform .34s var(--ease),box-shadow .34s var(--ease),border-color .34s var(--ease),background-color .34s var(--ease)}
+.js .reveal.card.is-in{opacity:1;transform:none;animation:cardIn .95s var(--ease)}
+@keyframes cardIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 .d1{transition-delay:.09s}
 .d2{transition-delay:.18s}
 .d3{transition-delay:.27s}
