@@ -96,8 +96,9 @@
   function moveInk() {
     var active = tabs.filter(function (t) { return t.classList.contains('is-active'); })[0];
     if (!active || !ink) return;
-    ink.style.width = active.offsetWidth + 'px';
-    ink.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+    var a = active.getBoundingClientRect(), p = ink.parentNode.getBoundingClientRect();
+    ink.style.width = a.width + 'px';
+    ink.style.transform = 'translateX(' + (a.left - p.left) + 'px)';
   }
   function selectTab(name, focus) {
     tabs.forEach(function (t) {

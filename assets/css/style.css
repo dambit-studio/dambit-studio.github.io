@@ -397,6 +397,7 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
   font-size:.95rem;font-weight:500;color:var(--muted);letter-spacing:-0.015em;
   transition:color .35s;
 }
+.tab:last-child{margin-right:0}
 .tab:hover{color:var(--ink)}
 .tab.is-active{color:var(--ink);font-weight:600}
 .tab-ink{position:absolute;bottom:-1px;left:0;height:2px;background:var(--orange);width:0;transition:transform .5s var(--ease),width .5s var(--ease)}
