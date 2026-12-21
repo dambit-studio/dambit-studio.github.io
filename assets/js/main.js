@@ -537,8 +537,15 @@
       });
 
       function neighbour(p, name, dir, cls) {
-        L.circleMarker([p.lat, p.lng], {
-          radius: 4.5, color: '#E96025', weight: 1.6, fillColor: '#FFFFFF', fillOpacity: 1
+        // square period landmark marker (same 4:3 block as the studio pin)
+        L.marker([p.lat, p.lng], {
+          keyboard: false,
+          icon: L.divIcon({
+            className: 'map-nb',
+            html: '<span></span>',
+            iconSize: [0, 0],
+            iconAnchor: [0, 0]
+          })
         }).addTo(map).bindTooltip(name, {
           permanent: true, direction: dir, offset: [8, 0],
           className: 'map-tip map-tip-nb ' + cls
