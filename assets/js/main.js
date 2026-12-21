@@ -8,6 +8,7 @@
 
   /* ---------- header ---------- */
   var head = doc.getElementById('siteHead');
+  var toTop = doc.getElementById('toTop');
   var lastY = 0;
   function onScroll() {
     var y = window.scrollY || window.pageYOffset;
@@ -19,6 +20,12 @@
     if (cta) {
       if (y > 560 && !body.classList.contains('menu-open')) cta.classList.add('is-show');
       else cta.classList.remove('is-show');
+    }
+
+    // back-to-top button: hidden around the hero, fades in once the visitor scrolls down
+    if (toTop) {
+      if (y > 400) toTop.classList.add('is-show');
+      else toTop.classList.remove('is-show');
     }
   }
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -1113,6 +1120,31 @@
 
     window.addEventListener('resize', function () {
       if (animating) cancelAnim();
+    });
+
+    /* ----- back to top button: ride the same smooth scroll, resetting any wheel gesture ----- */
+    var toTopBtn = doc.getElementById('toTop');
+    if (toTopBtn) {
+      toTopBtn.addEventListener('click', function () {
+        gestureDelta = 0;
+        gestureDone = false;
+        lastWheelAt = 0;
+        animateTo(0);
+      });
+    }
+  })();
+
+  /* ---------- back to top (touch / reduced motion) ---------- */
+  // the desktop pager above owns the click when it is active; on touch devices
+  // and for reduced-motion visitors the button scrolls to the very top on its own
+  (function () {
+    var btn = doc.getElementById('toTop');
+    if (!btn) return;
+    var fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+    if (fine && !reduce) return;
+    btn.addEventListener('click', function () {
+      if (reduce) window.scrollTo(0, 0);
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   })();
 

@@ -215,13 +215,19 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .hero-lead{color:var(--muted);font-size:clamp(.95rem,1.05vw,1.05rem);line-height:1.9;word-break:keep-all}
 .hero-badges{
   display:flex;flex-wrap:wrap;align-items:center;gap:8px 0;margin:30px 0 34px;
-  font-size:.82rem;color:var(--ink-soft);letter-spacing:-0.01em;
+  font-size:.78rem;color:var(--ink-soft);letter-spacing:-.02em;
 }
 .hero-badges li{display:flex;align-items:center}
-.hero-badges li::before{content:"";display:inline-block;flex:0 0 auto;width:var(--period-w);height:var(--period-h);border-radius:0;background:var(--orange);margin:0 10px 0 0}
+.hero-badges li::before{content:"";display:inline-block;flex:0 0 auto;width:var(--period-w);height:var(--period-h);border-radius:0;background:var(--orange);margin:0 8px 0 0}
 .hero-badges li+li::after{content:none}
-.hero-badges li:not(:last-child){padding-right:18px;margin-right:6px;border-right:1px solid var(--line)}
+.hero-badges li:not(:last-child){padding-right:11px;margin-right:3px;border-right:1px solid var(--line)}
 .hero-badges li:first-child::before{margin-left:0}
+/* 넓은 데스크톱(1280~1440px)에서는 배지 5개를 한 줄로: 줄바꿈을 막고 간격은 위 값으로 살짝 좁혔다.
+   네모 마침표는 --period-w/--period-h(10×5px) 그대로 두고, 이 폭 아래에서는 자연스럽게 줄바꿈되게 둔다 */
+@media (min-width:1220px){
+  .hero-badges{flex-wrap:nowrap}
+  .hero-badges li{white-space:nowrap}
+}
 .hero-cta{display:flex;flex-wrap:wrap;gap:12px}
 
 .scroll-cue{
@@ -665,6 +671,27 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .m-cta-call svg{width:17px;height:17px}
 .m-cta-book{background:var(--ink);color:var(--ivory)}
 
+/* ---------- back to top ---------- */
+/* 스크롤을 내리면 우측 하단에 나타나는 원형 라인 버튼. 밝은 섹션과 어두운 섹션 모두에서
+   또렷하게 보이도록 반투명 화이트 바탕 + 은은한 테두리·그림자를 두고, 호버하면 다크로 반전한다 */
+.to-top{
+  position:fixed;right:clamp(18px,2.6vw,36px);bottom:clamp(18px,2.8vw,32px);z-index:75;
+  width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:50%;
+  background:rgba(255,255,255,.92);color:var(--ink);
+  backdrop-filter:blur(10px) saturate(130%);-webkit-backdrop-filter:blur(10px) saturate(130%);
+  box-shadow:0 10px 24px -14px rgba(29,29,31,.45);
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);
+  transition:opacity .35s var(--ease),visibility .35s var(--ease),transform .35s var(--ease),background .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease);
+}
+.to-top svg{width:16px;height:16px;transition:transform .3s var(--ease)}
+.to-top.is-show{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.to-top:hover{background:var(--ink);border-color:var(--ink);color:var(--ivory)}
+.to-top:hover svg{transform:translateY(-2px)}
+.to-top:active{transform:scale(.97)}
+/* 사진 라이트박스나 모바일 메뉴가 화면을 덮으면 함께 숨긴다 */
+body.menu-open .to-top,body.is-locked .to-top{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px)}
+
 /* ---------- toast ---------- */
 /* 짧은 안내는 화면 하단이 아니라 누른 버튼 바로 위·아래에 붙어 2초간 떴다 사라진다 (위치는 main.js가 계산) */
 .toast{
@@ -855,6 +882,9 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 
   .m-cta{display:grid}
   .share-ic{width:40px;height:40px}
+  /* 하단 고정 CTA 바 위로 띄워 예약·전화 버튼을 가리지 않게 한다 */
+  .to-top{right:14px;bottom:calc(72px + env(safe-area-inset-bottom));width:40px;height:40px}
+  .to-top svg{width:17px;height:17px}
   .lb-prev,.lb-next{width:44px;height:44px}
 }
 
@@ -883,6 +913,6 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 }
 
 @media print{
-  .site-head,.m-cta,.toast,.scroll-cue,.lightbox{display:none!important}
+  .site-head,.m-cta,.to-top,.toast,.scroll-cue,.lightbox{display:none!important}
   body{background:#fff}
 }
