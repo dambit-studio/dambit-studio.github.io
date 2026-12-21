@@ -449,12 +449,13 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 /* snap cards */
 .price-intro{margin:0 0 clamp(18px,2.2vw,26px);font-size:.84rem;color:var(--muted);line-height:1.8;word-break:keep-all;text-wrap:pretty}
 .snap-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.5vw,20px);align-items:stretch}
+/* 기본은 페이지 바탕(아이보리)에 투명하게 두고, 호버하면 스튜디오 요금 목록처럼 흰색 배경으로 바뀐다 */
 .card{
-  position:relative;background:var(--white);border:1px solid var(--line-soft);border-radius:2px;
+  position:relative;background:transparent;border:1px solid var(--line-soft);border-radius:2px;
   padding:clamp(22px,2.4vw,32px);display:flex;flex-direction:column;
-  transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s;
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s,background-color .45s var(--ease);
 }
-.card:hover{transform:translateY(-4px);box-shadow:0 18px 44px -28px rgba(29,29,31,.45);border-color:var(--line)}
+.card:hover{background:var(--white);transform:translateY(-4px);box-shadow:0 18px 44px -28px rgba(29,29,31,.45);border-color:var(--line)}
 /* 상단 블록(아이브로·제목·가격)의 높이를 카드마다 같게 잡아
    가격 아래 구분선과 목록 첫 줄이 한 행의 3개 카드에서 같은 높이에 놓이게 한다 */
 .card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:1.75rem;margin-bottom:20px}
@@ -652,6 +653,8 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .reveal{opacity:1;transform:none}
 .js .reveal{opacity:0;transform:translateY(26px);transition:opacity .95s var(--ease),transform .95s var(--ease)}
 .js .reveal.is-in{opacity:1;transform:none}
+/* .js .reveal의 transition이 카드의 호버 전환(배경·그림자·테두리)을 덮지 않게 유지 */
+.js .reveal.card{transition:opacity .95s var(--ease),transform .95s var(--ease),box-shadow .5s var(--ease),border-color .5s,background-color .45s var(--ease)}
 .d1{transition-delay:.09s}
 .d2{transition-delay:.18s}
 .d3{transition-delay:.27s}
