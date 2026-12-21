@@ -312,7 +312,14 @@
     lbImg.alt = img.alt;
     var cap = shot.querySelector('figcaption');
     lbCap.textContent = cap
-      ? Array.prototype.map.call(cap.children, function (c) { return c.textContent.trim(); }).join(' · ')
+      ? Array.prototype.map.call(cap.children, function (c) {
+          var t = c.textContent.trim();
+          if (!t) {
+            var im = c.querySelector('img');
+            t = im ? (im.alt || '') : '';
+          }
+          return t;
+        }).join(' · ')
       : '';
   }
   if (lb) {
@@ -524,7 +531,7 @@
           iconSize: [0, 0],
           iconAnchor: [0, 0]
         })
-      }).addTo(map).bindTooltip('dambit studio.', {
+      }).addTo(map).bindTooltip('<img class="map-tip-logo" src="assets/img/logo-header-ivory.png" alt="dambit studio." width="1052" height="120">', {
         permanent: true, direction: 'top', offset: [0, -16],
         className: 'map-tip map-tip-main'
       });
