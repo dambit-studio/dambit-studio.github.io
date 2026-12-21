@@ -328,12 +328,13 @@
       shot.setAttribute('role', 'button');
       var img = shot.querySelector('img');
       shot.setAttribute('aria-label', (img ? img.alt : '사진') + ' — 크게 보기');
-      function open() { show(visibleShots().indexOf(shot)); lb.showModal(); }
+      function open() { show(visibleShots().indexOf(shot)); lb.showModal(); body.classList.add('is-locked'); }
       shot.addEventListener('click', open);
       shot.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
       });
     });
+    lb.addEventListener('close', function () { body.classList.remove('is-locked'); });
     doc.getElementById('lbClose').addEventListener('click', function () { lb.close(); });
     doc.getElementById('lbPrev').addEventListener('click', function () { show(current - 1); });
     doc.getElementById('lbNext').addEventListener('click', function () { show(current + 1); });
@@ -788,6 +789,330 @@
 
     buttons.forEach(function (btn) {
       btn.addEventListener('click', share);
+    });
+  })();
+
+  /* ---------- section paging (desktop wheel / keyboard) ---------- */
+  // On a desktop pointer (mouse / trackpad) one wheel gesture moves the page by one
+  // section: a section that fits in one screen lands its heading just under the fixed
+  // header, while a taller section (02 STUDIO, 04 PRICE ...) scrolls natively until
+  // its bottom edge is reached and only then moves on. Touch devices and
+  // reduced-motion visitors keep the browser's natural scrolling.
+  (function () {
+    var docEl = doc.documentElement;
+    var finePointer = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+    if (!finePointer || reduce) return;
+
+    var GAP = 26;              // heading offset below the fixed header
+    var FIT_SLACK = 48;        // a section overflowing a screen by less than this still counts as one screen
+    var WHEEL_QUIET = 160;     // ms of silence that ends a wheel gesture
+    var WHEEL_MIN = 8;         // px a gesture must travel before a fitting section pages
+    var EDGE_MIN = 6;          // same for a tall section's top/bottom edge
+
+    var stopEls = [
+      { el: doc.getElementById('top'), hero: true },
+      { el: doc.getElementById('about') },
+      { el: doc.getElementById('studio') },
+      { el: doc.getElementById('snap') },
+      { el: doc.getElementById('price') },
+      { el: doc.getElementById('process') },
+      { el: doc.getElementById('visit') },
+      { el: doc.querySelector('.site-foot'), foot: true }
+    ].filter(function (s) { return !!s.el; });
+    if (stopEls.length < 2) return;
+
+    function maxScroll() {
+      return Math.max(0, docEl.scrollHeight - window.innerHeight);
+    }
+
+    // layout top in the document, ignoring the reveal animation's translateY
+    function layoutTop(el) {
+      var y = 0;
+      while (el) { y += el.offsetTop; el = el.offsetParent; }
+      return y;
+    }
+
+    // measured on demand: the portfolio filter, tab switch or a resize can change heights
+    function measure() {
+      var vh = window.innerHeight;
+      var headH = head ? head.getBoundingClientRect().height : 74;
+      var maxY = maxScroll();
+      var y = window.scrollY || window.pageYOffset || 0;
+      var list = [];
+      stopEls.forEach(function (item) {
+        var r = item.el.getBoundingClientRect();
+        var top = r.top + y;
+        var bottom = r.bottom + y;
+        var start;
+        if (item.hero) start = 0;
+        else if (item.foot) start = maxY;
+        else {
+          // align the section's eyebrow line just below the fixed header
+          var eb = item.el.querySelector('.eyebrow');
+          var ebTop = eb ? layoutTop(eb) : top;
+          start = ebTop - headH - GAP;
+        }
+        start = Math.max(0, Math.min(maxY, Math.round(start)));
+        var end = Math.max(0, Math.min(maxY, Math.round(bottom - vh)));
+        var fits = end <= start + FIT_SLACK;
+        list.push({
+          el: item.el,
+          start: start,
+          end: fits ? start : Math.max(start, end),
+          fits: fits
+        });
+      });
+      return list;
+    }
+
+    function currentIndex(stops, y) {
+      var idx = 0;
+      for (var i = 0; i < stops.length; i++) {
+        if (stops[i].start <= y + 3) idx = i;
+      }
+      return idx;
+    }
+
+    // where an upward step into the previous section lands:
+    // a genuinely tall section resumes at its bottom page, while a section of up to
+    // about one and a half screens opens at its heading instead (so the title stays in view)
+    function upTarget(prev, vh) {
+      if (prev.fits) return prev.start;
+      return (prev.end - prev.start) > Math.max(160, vh * 0.6) ? prev.end : prev.start;
+    }
+
+    /* ----- smooth scroll ----- */
+    var animId = 0;
+    var animating = false;
+    var lockUntil = 0;
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function cancelAnim() {
+      if (animId) cancelAnimationFrame(animId);
+      animId = 0;
+      animating = false;
+      docEl.classList.remove('is-paging');
+    }
+
+    function animateTo(target) {
+      var maxY = maxScroll();
+      target = Math.round(Math.max(0, Math.min(maxY, target)));
+      var from = window.scrollY || window.pageYOffset || 0;
+      var dist = target - from;
+      if (Math.abs(dist) < 2) return;
+      cancelAnim();
+      animating = true;
+      docEl.classList.add('is-paging');
+      var dur = Math.min(900, Math.max(420, Math.abs(dist) * 0.42 + 260));
+      var t0 = performance.now();
+      function step(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        window.scrollTo(0, from + dist * easeInOutCubic(p));
+        if (p < 1) {
+          animId = requestAnimationFrame(step);
+        } else {
+          animId = 0;
+          animating = false;
+          docEl.classList.remove('is-paging');
+          window.scrollTo(0, target);
+          lockUntil = performance.now() + 120;
+        }
+      }
+      animId = requestAnimationFrame(step);
+    }
+
+    /* ----- wheel gesture state ----- */
+    var lastWheelAt = 0;
+    var gestureDelta = 0;
+    var gestureDone = false;   // this wheel burst already paged; swallow its inertia tail
+
+    function blocked(target) {
+      if (doc.querySelector('dialog[open]')) return true;        // lightbox
+      if (body.classList.contains('menu-open')) return true;     // mobile menu
+      if (target && target.closest) {
+        // map zoom / drag keeps its own wheel
+        if (target.closest('#studioMap, .map-canvas, .leaflet-container')) return true;
+        // any element that scrolls on its own keeps its scroll
+        var el = target;
+        var guard = 0;
+        while (el && el !== body && el !== docEl && guard++ < 12) {
+          var st = getComputedStyle(el);
+          if (/(auto|scroll|overlay)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 4) return true;
+          el = el.parentElement;
+        }
+      }
+      return false;
+    }
+
+    function wheelDelta(e, vh) {
+      var dy = e.deltaY;
+      if (e.deltaMode === 1) dy *= 16;
+      else if (e.deltaMode === 2) dy *= vh;
+      return dy;
+    }
+
+    function onWheel(e) {
+      if (e.ctrlKey || e.defaultPrevented) return;
+      var now = performance.now();
+      var vh = window.innerHeight;
+      var dy = wheelDelta(e, vh);
+      if (!dy || Math.abs(dy) < Math.abs(e.deltaX || 0)) { lastWheelAt = now; return; }
+      if (blocked(e.target)) return;
+
+      if (now - lastWheelAt > WHEEL_QUIET) { gestureDelta = 0; gestureDone = false; }
+      lastWheelAt = now;
+
+      if (animating || now < lockUntil) { e.preventDefault(); return; }
+      if (gestureDone) { e.preventDefault(); return; }
+
+      var dir = dy > 0 ? 1 : -1;
+      if ((gestureDelta > 0 && dir < 0) || (gestureDelta < 0 && dir > 0)) gestureDelta = 0;
+      gestureDelta += dy;
+
+      var stops = measure();
+      var y = window.scrollY || window.pageYOffset || 0;
+      var i = currentIndex(stops, y);
+      var cur = stops[i];
+      var next = stops[i + 1] || null;
+      var prev = stops[i - 1] || null;
+
+      function pageTo(target) {
+        e.preventDefault();
+        gestureDone = true;
+        animateTo(target);
+      }
+
+      if (cur.fits) {
+        // a section inside one screen: wait for a small push, then move a whole section
+        e.preventDefault();
+        if (Math.abs(gestureDelta) < WHEEL_MIN) return;
+        if (dir > 0) {
+          pageTo(next ? next.start : maxScroll());
+        } else {
+          if (y > cur.start + 8) pageTo(cur.start);
+          else if (prev) pageTo(upTarget(prev, vh));
+          else pageTo(cur.start);
+        }
+        return;
+      }
+
+      // taller than one screen: scroll naturally inside; a wheel push that would spill
+      // past the section first settles on its bottom/top edge, and the next push moves on
+      if (dir > 0) {
+        if (y >= cur.end - 1) {
+          e.preventDefault();
+          if (Math.abs(gestureDelta) < EDGE_MIN) return;
+          pageTo(next ? next.start : maxScroll());
+        } else if (y + dy > cur.end) {
+          e.preventDefault();
+          if (Math.abs(gestureDelta) < EDGE_MIN) return;
+          pageTo(cur.end);
+        }
+      } else {
+        if (y <= cur.start + 1) {
+          e.preventDefault();
+          if (Math.abs(gestureDelta) < EDGE_MIN) return;
+          if (prev) pageTo(upTarget(prev, vh));
+          else pageTo(cur.start);
+        } else if (y + dy < cur.start) {
+          e.preventDefault();
+          if (Math.abs(gestureDelta) < EDGE_MIN) return;
+          pageTo(cur.start);
+        }
+      }
+    }
+    window.addEventListener('wheel', onWheel, { passive: false });
+
+    /* ----- keyboard ----- */
+    function isTyping(el) {
+      if (!el) return false;
+      var tag = el.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+    }
+    function isControl(el) {
+      return !!(el && el.closest && el.closest('a, button, summary, input, textarea, select, [role="button"], [role="tab"], [tabindex]'));
+    }
+
+    function onKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (blocked(e.target) || isTyping(e.target)) return;
+      var k = e.key;
+      if (k === 'Home' || k === 'End') {
+        e.preventDefault();
+        animateTo(k === 'Home' ? 0 : maxScroll());
+        return;
+      }
+      var forward = k === 'PageDown' || k === 'ArrowDown' || (k === ' ' && !e.shiftKey);
+      var backward = k === 'PageUp' || k === 'ArrowUp' || (k === ' ' && e.shiftKey);
+      if (!forward && !backward) return;
+      if (k === ' ' && isControl(e.target)) return;   // Space presses the focused control
+      if (animating) { e.preventDefault(); return; }
+
+      var dir = forward ? 1 : -1;
+      var vh = window.innerHeight;
+      var stops = measure();
+      var y = window.scrollY || window.pageYOffset || 0;
+      var i = currentIndex(stops, y);
+      var cur = stops[i];
+      var next = stops[i + 1] || null;
+      var prev = stops[i - 1] || null;
+      var isArrow = k === 'ArrowDown' || k === 'ArrowUp';
+
+      if (cur.fits) {
+        e.preventDefault();
+        if (dir > 0) animateTo(next ? next.start : maxScroll());
+        else if (y > cur.start + 8) animateTo(cur.start);
+        else animateTo(prev ? upTarget(prev, vh) : cur.start);
+        return;
+      }
+      if (isArrow) {
+        // inside a tall section the arrow keys scroll naturally, but never spill past its edge
+        if (dir > 0 && y + 44 >= cur.end) {
+          e.preventDefault();
+          animateTo(y >= cur.end - 1 ? (next ? next.start : maxScroll()) : cur.end);
+        } else if (dir < 0 && y - 44 <= cur.start) {
+          e.preventDefault();
+          animateTo(y <= cur.start + 1 ? (prev ? upTarget(prev, vh) : cur.start) : cur.start);
+        }
+        return;
+      }
+      // PageUp / PageDown / Space inside a tall section: one smooth screenful, clamped to the section
+      e.preventDefault();
+      if (dir > 0) {
+        if (y >= cur.end - 2) animateTo(next ? next.start : maxScroll());
+        else animateTo(Math.min(cur.end, y + vh * 0.86));
+      } else {
+        if (y <= cur.start + 2) animateTo(prev ? upTarget(prev, vh) : cur.start);
+        else animateTo(Math.max(cur.start, y - vh * 0.86));
+      }
+    }
+    window.addEventListener('keydown', onKey);
+
+    /* ----- in-page links (nav, footer, scroll cue) land on the same stops ----- */
+    doc.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href');
+      if (!href || href.charAt(0) !== '#' || href.length < 2) return;
+      var id = href.slice(1);
+      var stops = measure();
+      var hit = -1;
+      for (var i = 0; i < stops.length; i++) {
+        if (stops[i].el.id === id) { hit = i; break; }
+      }
+      if (hit < 0) return;
+      e.preventDefault();
+      gestureDelta = 0;
+      gestureDone = false;
+      lastWheelAt = 0;
+      animateTo(stops[hit].start);
+    });
+
+    window.addEventListener('resize', function () {
+      if (animating) cancelAnim();
     });
   })();
 

@@ -44,6 +44,8 @@
 
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+/* section pager (main.js): during a page transition the script drives the scroll itself */
+html.is-paging{scroll-behavior:auto}
 body{
   margin:0;background:var(--ivory);color:var(--ink);
   font-family:var(--ff-kr);font-weight:400;font-size:16px;line-height:1.78;
