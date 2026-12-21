@@ -537,7 +537,7 @@
       });
 
       function neighbour(p, name, dir, cls) {
-        // square period landmark marker (same 4:3 block as the studio pin)
+        // square period landmark marker (same 2:1 block as the studio pin)
         L.marker([p.lat, p.lng], {
           keyboard: false,
           icon: L.divIcon({
