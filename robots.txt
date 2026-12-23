@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dambit-studio.github.io/sitemap.xml
