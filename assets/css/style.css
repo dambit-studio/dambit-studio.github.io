@@ -214,13 +214,12 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 @keyframes markIn{to{transform:scaleX(1)}}
 .hero-lead{color:var(--muted);font-size:clamp(.95rem,1.05vw,1.05rem);line-height:1.9;word-break:keep-all}
 .hero-badges{
-  display:flex;flex-wrap:wrap;align-items:center;gap:8px 0;margin:30px 0 34px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 15px;margin:30px 0 34px;
   font-size:.78rem;color:var(--ink-soft);letter-spacing:-.02em;
 }
 .hero-badges li{display:flex;align-items:center}
 .hero-badges li::before{content:"";display:inline-block;flex:0 0 auto;width:var(--period-w);height:var(--period-h);border-radius:0;background:var(--orange);margin:0 8px 0 0}
 .hero-badges li+li::after{content:none}
-.hero-badges li:not(:last-child){padding-right:11px;margin-right:3px;border-right:1px solid var(--line)}
 .hero-badges li:first-child::before{margin-left:0}
 /* 넓은 데스크톱(1280~1440px)에서는 배지 5개를 한 줄로: 줄바꿈을 막고 간격은 위 값으로 살짝 좁혔다.
    네모 마침표는 --period-w/--period-h(10×5px) 그대로 두고, 이 폭 아래에서는 자연스럽게 줄바꿈되게 둔다 */
@@ -323,6 +322,7 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .pe-sub a:hover{color:var(--orange);border-color:var(--orange)}
 .port-title{font-size:clamp(1.35rem,2.1vw,1.85rem);font-weight:600;letter-spacing:-0.035em}
 .port-note{margin-left:auto;font-size:.76rem;color:var(--muted-light)}
+.port-consent{flex:1 0 100%;margin-top:-2px;font-size:.72rem;line-height:1.6;letter-spacing:-0.01em;color:var(--muted-light);word-break:keep-all}
 .gallery-cols{display:block;transition:opacity .3s var(--ease)}
 .gallery-cols.is-filtering{opacity:.28}
 .gallery-cols.is-columns{display:flex;gap:clamp(12px,1.6vw,22px);align-items:flex-start}
@@ -772,8 +772,6 @@ body.menu-open .to-top,body.is-locked .to-top{opacity:0;visibility:hidden;pointe
   .hero-lead{font-size:.95rem}
   .hero-lead .br-desk{display:none}
   .hero-badges{display:flex;flex-wrap:wrap;gap:8px 16px;margin:24px 0 28px;font-size:.78rem}
-  .hero-badges li{border-right:0!important;padding-right:0!important;margin-right:0!important}
-  .hero-badges li:not(:last-child){padding-right:14px;border-right:1px solid var(--line)}
   .hero-badges li::before{margin-right:8px}
   .hero-cta{gap:10px}
   .hero-cta .btn{flex:1;min-width:140px}
