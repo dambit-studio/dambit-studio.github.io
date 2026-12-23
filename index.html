@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F4EE">
+<meta name="google-site-verification" content="uaUi4KCJu9m-eCnzk8gNWVZWAxOts2RTDKKICV8t0qw" />
+<meta name="naver-site-verification" content="137ccfe47585f028a7538a8406ac9a3f86d67efd" />
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q1M7HHCZT4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Q1M7HHCZT4');
+</script>
 <title>담빛스튜디오 | 대전 유성 사진스튜디오 · 담빛 스냅</title>
 <meta name="description" content="대전 유성구 담빛스튜디오. 18년 차 디자이너·캘리그라피 작가의 1인 사진스튜디오. 증명·여권사진, 가족사진, 4컷·8컷, 프로필, 반려동물, 담빛 스냅. 10분 즉석보정 · 캘리그라피 · 1층 무료주차.">
 <meta name="keywords" content="대전 사진스튜디오, 유성구 사진관, 담빛스튜디오, 증명사진, 가족사진, 4컷사진, 8컷사진, 프로필사진, 반려동물사진, 담빛 스냅, 대전 스냅">
@@ -943,6 +953,15 @@
   </figure>
 </dialog>
 
+<!-- GA4: 네이버 예약 링크 클릭 이벤트 -->
+<script>
+document.addEventListener('click', function (e) {
+  var link = e.target && e.target.closest ? e.target.closest('a[href*="naver.me"]') : null;
+  if (link && typeof gtag === 'function') {
+    gtag('event', 'reserve_click', { link_url: link.href, link_text: (link.textContent || '').replace(/\s+/g, ' ').trim() });
+  }
+}, true);
+</script>
 <script src="assets/js/main.js" defer></script>
 </body>
 </html>
