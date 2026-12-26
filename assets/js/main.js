@@ -363,20 +363,10 @@
     }, { passive: true });
   }
 
-  /* ---------- subtle hero parallax ---------- */
-  var heroImg = doc.querySelector('.hero-figure img');
-  if (heroImg && !reduce && window.innerWidth > 900) {
-    var ticking = false;
-    window.addEventListener('scroll', function () {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(function () {
-        var y = window.scrollY;
-        if (y < 900) heroImg.style.transform = 'scale(1.02) translateY(' + (y * 0.035) + 'px)';
-        ticking = false;
-      });
-    }, { passive: true });
-  }
+  /* ---------- hero photo: no transform parallax ---------- */
+  // The hero portrait shows the whole original 1200×1644 frame (cap top to shoes bottom).
+  // The old scale(1.02) + translateY parallax zoomed and shifted the photo inside its frame,
+  // clipping the cap and shoes, so it was removed.
 
   /* ---------- live location map ---------- */
   // the visit map runs on the kakao maps js sdk. kakao serves the sdk only when the

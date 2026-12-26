@@ -237,11 +237,16 @@ body.menu-open .mobile-menu{opacity:1;visibility:visible;transform:none}
 .scroll-line::after{content:"";position:absolute;inset:0;background:var(--ink);transform:translateX(-100%);animation:scrollLine 2.6s var(--ease) infinite}
 @keyframes scrollLine{0%{transform:translateX(-100%)}55%{transform:translateX(0)}100%{transform:translateX(100%)}}
 
-.hero-figure{position:relative;margin:0}
-.hero-figure picture{display:block;overflow:hidden;background:var(--ivory-deep)}
-.hero-figure img{
-  width:100%;height:clamp(400px,72vh,720px);object-fit:cover;object-position:center 50%;
-  transform:scale(1.02);
+/* 히어로 인물 사진은 원본 1200×1644 비율 그대로 통째로 보여 준다(모자 위·신발 아래가 컨테이너에 잘리지 않게).
+   예전에는 높이를 clamp(400px,72vh,720px)로 고정하고 object-fit:cover로 잘라서 모자·신발이 컨테이너 밖으로 잘렸다.
+   데스크톱: 폭 = min(그리드 칸 폭, 높이 상한×원본 비율). 높이 상한은 화면 높이에 맞춘 clamp(400px,72vh,720px)이고
+   높이는 폭에서 원본 비율로 따라온다. 그림 오른쪽 끝은 그리드 오른쪽 끝에 맞추고 캡션도 사진 폭에 맞춘다.
+   picture 배경은 사진 가장자리에서 뽑은 톤(#DDD0C6)이라 로딩 중에도 경계가 튀지 않는다. */
+.hero-figure{position:relative;margin:0;justify-self:end;width:min(100%,calc(clamp(400px,72vh,720px) * 1200 / 1644))}
+.hero-figure picture{display:block;overflow:hidden;background:#DDD0C6}
+.hero-figure picture img{
+  display:block;width:100%;height:auto;aspect-ratio:1200 / 1644;
+  object-fit:contain;object-position:center 50%;
 }
 .hero-figure figcaption{
   display:flex;justify-content:space-between;gap:12px;margin-top:14px;
@@ -775,7 +780,10 @@ body.menu-open .to-top,body.is-locked .to-top{opacity:0;visibility:hidden;pointe
   .hero-badges li::before{margin-right:8px}
   .hero-cta{gap:10px}
   .hero-cta .btn{flex:1;min-width:140px}
-  .hero-figure img{height:clamp(340px,54vh,520px);object-position:center 50%}
+  /* 모바일: 사진을 화면 폭에 맞춰 원본 비율 그대로(높이 자동). 예전에는 높이를 54vh로 고정하고 object-fit:cover로
+     잘라서 아이폰 사파리(툴바가 보일 때 vh가 작아짐)에서 위·아래가 크게 잘렸다.
+     한 컬럼이 넓은 태블릿에서도 사진 높이가 640px을 넘지 않도록 폭을 467px(≈640×1200/1644)로 제한하고 가운데 정렬한다. */
+  .hero-figure{justify-self:center;width:100%;max-width:467px}
   .hero-copy>.scroll-cue{display:none}
   .hero-figure figcaption{font-size:.6rem;margin-top:10px}
   .hero-figure .cap-left img{height:10px}
