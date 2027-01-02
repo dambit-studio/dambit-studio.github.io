@@ -582,8 +582,10 @@
 
   /* ---------- footer visit counter ---------- */
   // small TODAY / TOTAL counter. free public counter (countapi.mileshilliard.com,
-  // no key) so it runs on static GitHub Pages without CORS trouble. counted once
-  // per session; any failure (ad blocker, offline, API down) just keeps it hidden.
+  // no key) so it runs on static GitHub Pages without CORS trouble. this browser
+  // counts once a day (localStorage dambit-visit-b-<day>); every later load or
+  // refresh only reads the live numbers, so a tab left open never keeps a stale
+  // figure. any failure (ad blocker, offline, API down) just keeps it hidden.
   (function () {
     var box = doc.getElementById('footVisits');
     if (!box || !window.fetch) return;
@@ -605,9 +607,10 @@
     }
 
     var day = kstDay();
-    var guest = 'dambit-visit-num';          // cache of the numbers for this session
-    var seenSession = 'dambit-visit-s-' + day; // this tab already counted today
     var seenBrowser = 'dambit-visit-b-' + day; // this browser already counted today
+
+    // old session-wide cache that pinned stale numbers in a long-lived tab: drop it
+    try { window.sessionStorage.removeItem('dambit-visit-num'); } catch (e) {}
 
     function read(store, key) { try { return store.getItem(key); } catch (e) { return null; } }
     function write(store, key, val) { try { store.setItem(key, val); } catch (e) {} }
@@ -656,15 +659,6 @@
     var todayKey = 'day_' + day;
     var totalKey = 'total';
 
-    function cached() {
-      var raw = read(window.sessionStorage, guest);
-      if (!raw) return null;
-      var parts = raw.split(',');
-      var t = toNum(parts[0]);
-      var all = toNum(parts[1]);
-      return t === null || all === null ? null : [t, all];
-    }
-
     function count() {
       return Promise.all([ask(todayKey, 'hit'), ask(totalKey, 'hit')]);
     }
@@ -673,22 +667,16 @@
       return Promise.all([ask(todayKey, 'get'), ask(totalKey, 'get')]);
     }
 
-    var done = cached();
-    if (done) { paint(done[0], done[1]); return; }        // same tab, another look: cached
+    var alreadyCounted = read(window.localStorage, seenBrowser) === '1';
 
-    var alreadyCounted = read(window.sessionStorage, seenSession) === '1' ||
-      read(window.localStorage, seenBrowser) === '1';
-
-    // first look of the day in this browser counts; later looks only read, and if
-    // that read fails (slow or cold key) we count once more rather than show nothing
-    var req = alreadyCounted ? readOnly().catch(count) : count();
+    // first look of the day in this browser counts once; every look after that
+    // only reads the live numbers, so a refresh always shows the current figure
+    var req = alreadyCounted ? readOnly() : count();
 
     req.then(function (res) {
       var t = res[0];
       var all = res[1];
-      write(window.sessionStorage, seenSession, '1');
-      write(window.localStorage, seenBrowser, '1');
-      write(window.sessionStorage, guest, t + ',' + all);
+      if (!alreadyCounted) write(window.localStorage, seenBrowser, '1');
       paint(t, all);
     }).catch(function () {
       box.hidden = true;                                    // never leave NaN / undefined up
